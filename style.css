@@ -570,8 +570,8 @@ body.dark .consent-content {
  * ✅ PAGE CRÉNEAUX FIXES
  **************************************************************/
 .slot-page {
-  max-width: 1000px;
-  margin: 24px auto 30px;
+  max-width: 900px;
+  margin: 20px auto 30px auto;
   padding: 0 12px;
 }
 

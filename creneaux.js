@@ -228,14 +228,16 @@ function renderSlotCalendar() {
     locale: currentLang,
     firstDay: 1,
     nowIndicator: true,
-    initialView: "timeGridWeek",
+    initialView: isMobile ? "timeGridWeek" : "dayGridMonth",
     headerToolbar: isMobile
       ? { left: "prev,next", center: "title", right: "" }
-      : { left: "prev,next today", center: "title", right: "timeGridWeek,timeGridDay" },
+      : { left: "prev,next today", center: "title", right: "dayGridMonth,timeGridWeek,timeGridDay" },
     buttonText: {
       today: traduireTexte("Aujourd’hui", "Сегодня"),
+      month: traduireTexte("Mois", "Месяц"),
       week: traduireTexte("Semaine", "Неделя"),
-      day: traduireTexte("Jour", "День")
+      day: traduireTexte("Jour", "День"),
+      list: traduireTexte("Liste", "Список")
     },
     slotMinTime: "08:00:00",
     slotMaxTime: "18:00:00",
