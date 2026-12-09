@@ -1,27 +1,24 @@
 /****************************************************
- * 📦 SERVICE WORKER v3.5 — Planning TPL (fix synchronisation)
+ * 📦 SERVICE WORKER v3.6 — Planning TPL (fix synchronisation)
  ****************************************************/
 
-const CACHE_VERSION = "v3.5";
+const CACHE_VERSION = "v3.6";
 const CACHE_NAME = `tpl-calendar-cache-${CACHE_VERSION}`;
 
 const ASSETS = [
   "./",
   "./index.html",
+  "./creneaux.html",
   "./offline.html",
   "./style.css",
   "./script.js",
+  "./creneaux.js",
   "./manifest.json",
   "./tpl-logo.png",
-  "./tpl-logo-blue.svg",
 
   // FullCalendar
-  "https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.10/index.global.min.js",
-  "https://cdn.jsdelivr.net/npm/@fullcalendar/daygrid@6.1.10/index.global.min.js",
-  "https://cdn.jsdelivr.net/npm/@fullcalendar/timegrid@6.1.10/index.global.min.js",
-  "https://cdn.jsdelivr.net/npm/@fullcalendar/list@6.1.10/index.global.min.js",
-  "https://cdn.jsdelivr.net/npm/@fullcalendar/interaction@6.1.10/index.global.min.js",
-  "https://cdn.jsdelivr.net/npm/@fullcalendar/core@6.1.10/locales-all.global.min.js"
+  "https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css",
+  "https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"
 ];
 
 /****************************************************
