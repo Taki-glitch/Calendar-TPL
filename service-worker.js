@@ -2,7 +2,7 @@
  * 📦 SERVICE WORKER v3.6 — Planning TPL (fix synchronisation)
  ****************************************************/
 
-const CACHE_VERSION = "v3.6";
+const CACHE_VERSION = "v3.7";
 const CACHE_NAME = `tpl-calendar-cache-${CACHE_VERSION}`;
 
 const ASSETS = [
@@ -83,7 +83,31 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 🟩 2) ASSETS → CACHE FIRST
+  // 🟨 2) PAGES / JS / CSS DU SITE → NETWORK FIRST
+  // (sinon les mises à jour du site ne sont jamais vues par les utilisateurs)
+  const url = new URL(request.url);
+  const isOwnCode = url.origin === self.location.origin &&
+    (request.mode === "navigate" || /\.(html|js|css|json)$/.test(url.pathname));
+  if (request.method === "GET" && isOwnCode) {
+    event.respondWith(
+      fetch(request)
+        .then((res) => {
+          if (res && res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+          }
+          return res;
+        })
+        .catch(() =>
+          caches.match(request).then((cached) =>
+            cached || (request.mode === "navigate" ? caches.match("./offline.html") : undefined)
+          )
+        )
+    );
+    return;
+  }
+
+  // 🟩 3) AUTRES ASSETS (images, FullCalendar) → CACHE FIRST
   event.respondWith(
     caches.match(request).then((cached) => {
       if (cached) return cached;
