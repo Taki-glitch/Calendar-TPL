@@ -5,7 +5,85 @@ console.log("✅ script.js chargé correctement !");
  * 🌍 CONFIGURATION
  **************************************************************/
 const GAS_URL = "https://script.google.com/macros/s/AKfycbxe6BC6lG4yEg4wUbuVlyVMSwytU6YKLvO7RA6uSDSKE2O3ke5y6ooTy3hSRnAPMAXn/exec";
-const PROXY_URL = "https://fancy-band-a66d.tsqdevin.workers.dev/?url=" + encodeURIComponent(GAS_URL);
+const PROXY_BASE = "https://fancy-band-a66d.tsqdevin.workers.dev/?url=";
+const PROXY_URL = PROXY_BASE + encodeURIComponent(GAS_URL);
+const POINTS_URL = PROXY_BASE + encodeURIComponent(GAS_URL + "?action=points");
+
+/**************************************************************
+ * 📍 POINTS TPL (lieux + couleurs) — gérés depuis la page Instructions
+ **************************************************************/
+const DEFAULT_POINTS = [
+  { name: "Hôtel-Dieu", color: "#FFD43B" },
+  { name: "Gréneraie/Resto du Cœur", color: "#2ECC71" },
+  { name: "Préfecture", color: "#E74C3C" },
+  { name: "Tour de Bretagne", color: "#3498DB" },
+  { name: "France Terre d’Asile", color: "#9B59B6" },
+  { name: "Pirmil", color: "#E67E22" }
+];
+
+function getPoints() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("tplPoints") || "null");
+    if (Array.isArray(saved) && saved.length) return saved;
+  } catch (e) { /* ignore */ }
+  return DEFAULT_POINTS;
+}
+
+function setPoints(points) {
+  if (!Array.isArray(points)) return;
+  const clean = points.filter(p => p && p.name).map(p => ({ name: String(p.name), color: String(p.color || "#6c757d") }));
+  localStorage.setItem("tplPoints", JSON.stringify(clean));
+  renderPointsUI();
+}
+
+async function chargerPoints() {
+  if (isOffline) return;
+  try {
+    const res = await fetch(POINTS_URL, { method: "GET", mode: "cors" });
+    const data = JSON.parse(await res.text());
+    // Le script mis à jour renvoie [{name, color}] ; l'ancien renvoie des événements → ignorés
+    if (Array.isArray(data) && data.length && data.every(p => p && p.name && p.color && !p.start)) {
+      setPoints(data);
+    }
+  } catch (err) {
+    console.warn("⚠️ Points TPL non chargés, liste locale utilisée :", err);
+  }
+}
+
+/** Met à jour la liste « Catégorie » et la légende avec les points TPL. */
+function renderPointsUI() {
+  const points = getPoints();
+
+  const select = document.getElementById("event-category");
+  if (select) {
+    const current = select.value;
+    select.innerHTML = "";
+    points.forEach(p => {
+      const opt = document.createElement("option");
+      opt.value = p.name;
+      opt.textContent = p.name;
+      select.appendChild(opt);
+    });
+    if (points.some(p => p.name === current)) select.value = current;
+  }
+
+  const legend = document.getElementById("legend");
+  if (legend) {
+    legend.innerHTML = "";
+    points.forEach(p => {
+      const item = document.createElement("div");
+      item.className = "legend-item";
+      const dot = document.createElement("span");
+      dot.className = "legend-color";
+      dot.style.background = p.color;
+      item.appendChild(dot);
+      item.appendChild(document.createTextNode(" " + p.name));
+      legend.appendChild(item);
+    });
+  }
+
+  document.dispatchEvent(new CustomEvent("pointsChanged", { detail: points }));
+}
 
 /* --- Variables DOM générales (assignées après DOMContentLoaded) --- */
 let OFFLINE_BANNER = null;
@@ -119,7 +197,12 @@ document.addEventListener("DOMContentLoaded", () => {
     consentModal.classList.add("hidden");
   });
 
-  // Charger planning
+  // Points TPL puis planning
+  renderPointsUI();
+  chargerPoints().then(() => {
+    // Recolore le calendrier si les points ont changé
+    if (calendar) renderCalendar(JSON.parse(localStorage.getItem("tplEvents") || "[]"));
+  });
   chargerPlanning();
 });
 
@@ -212,6 +295,7 @@ window.addEventListener("offline", () => {
  * Charger planning
  **************************************************************/
 async function chargerPlanning() {
+  if (!document.getElementById("planning")) return; // page sans calendrier
   const loader = document.getElementById("loader");
   if (loader) {
     loader.classList.remove("hidden");
@@ -296,15 +380,9 @@ function renderCalendar(events) {
  * Couleurs catégories
  **************************************************************/
 function getCategoryColor(category) {
-  const colors = {
-    "Hôtel-Dieu": "#FFD43B",
-    "Gréneraie/Resto du Cœur": "#2ECC71",
-    "Préfecture": "#E74C3C",
-    "Tour de Bretagne": "#3498DB",
-    "France Terre d’Asile": "#9B59B6",
-    "Pirmil": "#E67E22"
-  };
-  return colors[category] || "#6c757d";
+  const point = getPoints().find(p => p.name === category)
+    || DEFAULT_POINTS.find(p => p.name === category);
+  return point ? point.color : "#6c757d";
 }
 
 /**************************************************************
@@ -414,14 +492,22 @@ function openEventModal(event = null, info = null) {
     titleInput.value = "";
     startInput.value = info?.startStr?.slice(0, 16) || "";
     endInput.value = info?.endStr?.slice(0, 16) || "";
-    categorySelect.value = "Hôtel-Dieu";
+    categorySelect.value = getPoints()[0]?.name || "";
     cancelBtn?.classList.remove("hidden");
   } else {
     // Édition : on restaure correctement la catégorie depuis extendedProps ou event.category
     titleInput.value = event.title || "";
     startInput.value = event.startStr ? event.startStr.slice(0, 16) : "";
     endInput.value = event.endStr ? event.endStr.slice(0, 16) : startInput.value;
-    categorySelect.value = event.extendedProps?.category || event.category || "Autre";
+    const category = event.extendedProps?.category || event.category || "Autre";
+    if (![...categorySelect.options].some(o => o.value === category)) {
+      // Point supprimé depuis : on le garde visible pour cet événement
+      const opt = document.createElement("option");
+      opt.value = category;
+      opt.textContent = category;
+      categorySelect.appendChild(opt);
+    }
+    categorySelect.value = category;
     cancelBtn?.classList.add("hidden");
   }
 

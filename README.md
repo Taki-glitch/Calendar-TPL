@@ -99,3 +99,18 @@ Timothé Devin
 Ce projet est distribué sous licence MIT.
 Il peut être librement utilisé, modifié et redistribué.
 
+
+---
+
+## 🔒 Administration (points TPL et créneaux)
+
+En bas de la page **Instructions**, le bouton « 🔒 Gérer les points et créneaux » ouvre, après saisie d'un code, un panneau pour :
+
+- ajouter / supprimer des **points TPL** (nom + couleur) — ils apparaissent dans la liste « Catégorie » et la légende du planning ;
+- **créer des créneaux** libres (avec répétition hebdomadaire) ;
+- **supprimer des créneaux** ou des inscriptions.
+
+Le code est vérifié par le Google Apps Script (`apps-script/Code.gs`), jamais dans le site.
+Pour l'installer : copier `apps-script/Code.gs` dans Extensions → Apps Script de la Google Sheet,
+ajouter la propriété de script `ADMIN_CODE` (Paramètres du projet → Propriétés du script),
+puis **Déployer → Gérer les déploiements → Modifier → Nouvelle version**.
