@@ -27,7 +27,6 @@
 
     <ul class="side-links">
       <li><a href="index.html" class="side-link">🗓️ Planning</a></li>
-      <li><a href="creneaux.html" class="side-link">✅ Créneaux disponibles</a></li>
       <li><a href="instructions.html" class="side-link active">📖 Instructions</a></li>
     </ul>
 
@@ -47,7 +46,6 @@
 
     <nav class="main-nav">
       <a href="index.html" class="nav-link">Planning</a>
-      <a href="creneaux.html" class="nav-link">Créneaux</a>
       <a href="instructions.html" class="nav-link active">Instructions</a>
     </nav>
 
@@ -114,10 +112,107 @@
       <h3 id="rgpd-title">🔒 Protection des données personnelles (RGPD)</h3>
       <p id="rgpd-text">En vous inscrivant sur ce planning, vous fournissez uniquement vos nom et prénom afin de permettre l’organisation des services. Aucune autre donnée personnelle n’est collectée. Les informations que vous saisissez sont stockées de manière sécurisée sur Google Sheets (service conforme au RGPD). Elles ne sont utilisées que pour gérer les inscriptions et ne sont jamais transmises à des tiers. Vous pouvez demander à tout moment la modification ou la suppression de vos informations en contactant l’organisateur du planning.</p>
     </section>
+
+    <!-- 🔒 ADMINISTRATION (accès par code) -->
+    <div class="admin-access">
+      <button id="admin-open" class="admin-open-btn" type="button">🔒 Gérer les points et créneaux</button>
+    </div>
   </main>
+
+  <!-- FENÊTRE : CODE D'ACCÈS -->
+  <div id="admin-code-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="admin-code-title">
+    <div class="modal-content">
+      <h2 id="admin-code-title">🔒 Accès réservé</h2>
+      <label for="admin-code-input">Code d'accès</label>
+      <input type="password" id="admin-code-input" autocomplete="off" placeholder="Entrez le code" />
+      <p id="admin-code-message" class="admin-message" role="status"></p>
+      <div class="modal-buttons">
+        <button id="admin-code-submit" class="admin-primary" type="button">Valider</button>
+        <button id="admin-code-cancel" class="admin-secondary" type="button">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANNEAU D'ADMINISTRATION -->
+  <div id="admin-panel" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="admin-panel-title">
+    <div class="modal-content admin-panel-content">
+      <div class="admin-panel-header">
+        <h2 id="admin-panel-title">🛠️ Administration</h2>
+        <button id="admin-close" class="admin-small-btn" type="button" aria-label="Fermer">✕</button>
+      </div>
+
+      <!-- Points TPL -->
+      <section class="admin-section">
+        <h3>📍 Points TPL</h3>
+        <ul id="admin-points-list" class="admin-list"></ul>
+        <div class="admin-inline">
+          <input type="text" id="point-name" placeholder="Nom du nouveau point" maxlength="60" aria-label="Nom du point" />
+          <input type="color" id="point-color" value="#1abc9c" aria-label="Couleur du point" />
+          <button id="point-save" class="admin-primary" type="button">➕ Ajouter</button>
+        </div>
+        <p class="admin-hint">Pour changer la couleur d'un point, cliquez sur ✏️, choisissez la couleur puis « Ajouter ».</p>
+        <p id="admin-points-message" class="admin-message" role="status"></p>
+      </section>
+
+      <!-- Création de créneaux -->
+      <section class="admin-section">
+        <h3>➕ Créer des créneaux</h3>
+        <label for="slot-point">Point TPL</label>
+        <select id="slot-point"></select>
+
+        <label for="slot-date">Date (premier créneau)</label>
+        <input type="date" id="slot-date" />
+
+        <div class="admin-inline">
+          <div>
+            <label for="slot-start">Début</label>
+            <input type="time" id="slot-start" value="14:00" />
+          </div>
+          <div>
+            <label for="slot-end">Fin</label>
+            <input type="time" id="slot-end" value="15:30" />
+          </div>
+        </div>
+
+        <label for="slot-weeks">Répéter chaque semaine pendant</label>
+        <select id="slot-weeks">
+          <option value="1">Une seule fois</option>
+          <option value="2">2 semaines</option>
+          <option value="4">4 semaines</option>
+          <option value="8">8 semaines</option>
+          <option value="13">3 mois (13 semaines)</option>
+          <option value="26">6 mois (26 semaines)</option>
+        </select>
+
+        <label for="slot-title">Texte affiché (facultatif)</label>
+        <input type="text" id="slot-title" placeholder="Créneau libre" maxlength="80" />
+
+        <button id="slot-create" class="admin-primary admin-wide" type="button">✅ Créer</button>
+        <p id="admin-slots-message" class="admin-message" role="status"></p>
+      </section>
+
+      <!-- Suppression -->
+      <section class="admin-section">
+        <h3>🗑️ Supprimer des créneaux</h3>
+        <div class="admin-inline">
+          <select id="delete-filter" aria-label="Filtrer par point"></select>
+          <button id="delete-refresh" class="admin-small-btn" type="button" title="Actualiser">🔄</button>
+        </div>
+        <label class="admin-check">
+          <input type="checkbox" id="delete-show-past" /> Afficher aussi les créneaux passés
+        </label>
+        <ul id="admin-events-list" class="admin-list admin-events"></ul>
+        <button id="delete-selected" class="admin-danger-btn admin-wide" type="button" disabled>🗑️ Supprimer la sélection</button>
+        <p id="admin-delete-message" class="admin-message" role="status"></p>
+      </section>
+
+      <button id="admin-logout" class="admin-secondary admin-wide" type="button">🔓 Se déconnecter</button>
+    </div>
+  </div>
 
   <!-- Scripts -->
   <script src="script.js"></script>
+  <script src="admin.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       const translations = {
