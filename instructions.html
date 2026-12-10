@@ -65,7 +65,7 @@
       <ul id="step1-items">
         <li>Avant de placer votre créneau, vérifiez sa disponibilité</li>
         <li>Utilisez le bouton <strong>+</strong> pour ajouter un événement si nécessaire</li>
-        <li>Pour que le créneau soit bien écrit, merci d'indiquer votre nom et prénom. Exemple : DUPONT Jean</li>
+        <li>Indiquez le nom et le prénom de chaque personne présente (3 maximum). Le nom s'écrit automatiquement en majuscules. Exemple : DUPONT Jean</li>
         <li>Vous pouvez modifier votre événement. <strong>Veillez à ne pas modifier les créneaux d'autres compagnons, afin d'éviter les erreurs de planning</strong></li>
         <li>Vous ne pouvez pas supprimer un événement. Si vous avez fait une erreur, ou si vous souhaitez annuler votre créneau, veuillez contacter le frère Timothé DEVIN</li>
         <li>Lorsque vous récupérez le présentoir, vous pouvez choisir une des affiches disponibles (le thème du mois est en premier). Si vous constatez un problème au niveau des affiches, ou des publications manquantes ou en mauvais état, merci de contacter frère Timothé DEVIN</li>
@@ -115,7 +115,7 @@
 
     <!-- 🔒 ADMINISTRATION (accès par code) -->
     <div class="admin-access">
-      <button id="admin-open" class="admin-open-btn" type="button">🔒 Gérer les points et créneaux</button>
+      <button id="admin-open" class="admin-open-btn" type="button">🔒 Gérer les points TPL</button>
     </div>
   </main>
 
@@ -154,58 +154,6 @@
         <p id="admin-points-message" class="admin-message" role="status"></p>
       </section>
 
-      <!-- Création de créneaux -->
-      <section class="admin-section">
-        <h3>➕ Créer des créneaux</h3>
-        <label for="slot-point">Point TPL</label>
-        <select id="slot-point"></select>
-
-        <label for="slot-date">Date (premier créneau)</label>
-        <input type="date" id="slot-date" />
-
-        <div class="admin-inline">
-          <div>
-            <label for="slot-start">Début</label>
-            <input type="time" id="slot-start" value="14:00" />
-          </div>
-          <div>
-            <label for="slot-end">Fin</label>
-            <input type="time" id="slot-end" value="15:30" />
-          </div>
-        </div>
-
-        <label for="slot-weeks">Répéter chaque semaine pendant</label>
-        <select id="slot-weeks">
-          <option value="1">Une seule fois</option>
-          <option value="2">2 semaines</option>
-          <option value="4">4 semaines</option>
-          <option value="8">8 semaines</option>
-          <option value="13">3 mois (13 semaines)</option>
-          <option value="26">6 mois (26 semaines)</option>
-        </select>
-
-        <label for="slot-title">Texte affiché (facultatif)</label>
-        <input type="text" id="slot-title" placeholder="Créneau libre" maxlength="80" />
-
-        <button id="slot-create" class="admin-primary admin-wide" type="button">✅ Créer</button>
-        <p id="admin-slots-message" class="admin-message" role="status"></p>
-      </section>
-
-      <!-- Suppression -->
-      <section class="admin-section">
-        <h3>🗑️ Supprimer des créneaux</h3>
-        <div class="admin-inline">
-          <select id="delete-filter" aria-label="Filtrer par point"></select>
-          <button id="delete-refresh" class="admin-small-btn" type="button" title="Actualiser">🔄</button>
-        </div>
-        <label class="admin-check">
-          <input type="checkbox" id="delete-show-past" /> Afficher aussi les créneaux passés
-        </label>
-        <ul id="admin-events-list" class="admin-list admin-events"></ul>
-        <button id="delete-selected" class="admin-danger-btn admin-wide" type="button" disabled>🗑️ Supprimer la sélection</button>
-        <p id="admin-delete-message" class="admin-message" role="status"></p>
-      </section>
-
       <button id="admin-logout" class="admin-secondary admin-wide" type="button">🔓 Se déconnecter</button>
     </div>
   </div>
@@ -223,7 +171,7 @@
           step1Items: [
             "Avant de placer votre créneau, vérifiez sa disponibilité",
             "Utilisez le bouton + pour ajouter un événement si nécessaire",
-            "Pour que le créneau soit bien écrit, merci d'indiquer votre nom et prénom. Exemple : DUPONT Jean",
+            "Indiquez le nom et le prénom de chaque personne présente (3 maximum). Le nom s'écrit automatiquement en majuscules. Exemple : DUPONT Jean",
             "Vous pouvez modifier votre événement. Veillez à ne pas modifier les créneaux d'autres compagnons, afin d'éviter les erreurs de planning",
             "Vous ne pouvez pas supprimer un événement. Si vous avez fait une erreur, ou si vous souhaitez annuler votre créneau, veuillez contacter le frère Timothé DEVIN",
             "Lorsque vous récupérez le présentoir, vous pouvez choisir une des affiches disponibles (le thème du mois est en premier). Si vous constatez un problème au niveau des affiches, ou des publications manquantes ou en mauvais état, merci de contacter frère Timothé DEVIN"
@@ -255,7 +203,7 @@
           step1Items: [
             "Перед тем как выбрать время, проверьте его доступность",
             "При необходимости используйте кнопку +, чтобы добавить событие",
-            "Чтобы ваше время было правильно записано, укажите ваши имя и фамилию. Пример: «ИВАНОВ Иван»",
+            "Укажите фамилию и имя каждого участника (не более 3). Фамилия автоматически пишется заглавными буквами. Пример: «ИВАНОВ Иван»",
             "Вы можете изменить своё событие. Пожалуйста, не изменяйте события других участников, чтобы избежать ошибок в расписании",
             "Вы не можете удалить событие. Если вы допустили ошибку или хотите отменить своё время, пожалуйста, свяжитесь с братом Тимотэ ДЕВИН",
             "Когда вы забираете стенд, вы можете выбрать один из доступных плакатов (тема месяца стоит первой). Если вы заметили проблему с плакатами или отсутствие/плохое состояние материалов, пожалуйста, свяжитесь с братом Тимотэ ДЕВИН"
