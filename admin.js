@@ -1,11 +1,14 @@
-// admin.js — Gestion des points TPL (page Instructions), protégée par un code
+// admin.js — Fonctions réservées, protégées par un code :
+//   • page Instructions : gestion des points TPL
+//   • page Planning     : modification / suppression de l'image
 // Le code est vérifié par le Google Apps Script : il n'est jamais écrit dans ce fichier.
-// Dépend de script.js (PROXY_URL, getPoints, setPoints).
+// Dépend de script.js (PROXY_URL, getPoints, setPoints, storeImageState, getCachedImageState).
 
 (() => {
   const CODE_KEY = "tplAdminCode"; // gardé seulement le temps de l'onglet (sessionStorage)
 
   const $ = (id) => document.getElementById(id);
+  let afterCode = null; // ce qu'on ouvre une fois le code validé
 
   /* ------------------------------------------------------------
      🌐 Appels au script Google
@@ -27,6 +30,7 @@
       throw new Error((data && data.message ? data.message : "Erreur inconnue").replace(/^Error:\s*/, ""));
     }
     if (Array.isArray(data.points)) setPoints(data.points);
+    if (data.image && data.image.status) storeImageState(data.image);
     return data;
   }
 
@@ -52,8 +56,9 @@
   /* ------------------------------------------------------------
      🔒 Fenêtre du code
      ------------------------------------------------------------ */
-  function openCodeModal() {
-    if (sessionStorage.getItem(CODE_KEY)) return openPanel();
+  function openCodeModal(next) {
+    afterCode = next;
+    if (sessionStorage.getItem(CODE_KEY)) return next();
     showMessage($("admin-code-message"), "");
     $("admin-code-input").value = "";
     $("admin-code-modal").classList.remove("hidden");
@@ -70,7 +75,7 @@
       try {
         await adminPost({ action: "checkCode" });
         $("admin-code-modal").classList.add("hidden");
-        openPanel();
+        afterCode?.();
       } catch (err) {
         sessionStorage.removeItem(CODE_KEY);
         showMessage(msg, err.message, true);
@@ -165,29 +170,167 @@
   }
 
   /* ------------------------------------------------------------
+     🖼️ Image de la page Planning
+     ------------------------------------------------------------ */
+  const MAX_SIDE = 2000;                    // pixels (côté le plus long)
+  const KEEP_ORIGINAL_BELOW = 1.5 * 1024 * 1024; // une image déjà légère est envoyée telle quelle
+  let pendingImage = null;                  // data URL prête à envoyer
+
+  function openImagePanel() {
+    $("image-panel").classList.remove("hidden");
+    $("image-file").value = "";
+    $("image-new-preview").classList.add("hidden");
+    $("image-upload").disabled = true;
+    pendingImage = null;
+    showMessage($("image-message"), "");
+    renderImagePreview(getCachedImageState());
+  }
+
+  function closeImagePanel() {
+    $("image-panel").classList.add("hidden");
+  }
+
+  function renderImagePreview(state) {
+    const preview = $("image-preview");
+    if (!preview) return;
+    const status = state?.status === "custom" && !state.data ? "default" : (state?.status || "default");
+    const current = $("programme-image");
+    const src = status === "none" ? "" : (current?.getAttribute("src") || "programme-tpl.png");
+    preview.classList.toggle("hidden", !src);
+    $("image-preview-empty").classList.toggle("hidden", !!src);
+    if (src) preview.src = src;
+    $("image-delete").disabled = status === "none";
+    $("image-reset").disabled = status === "default";
+  }
+
+  const readAsDataURL = (blob) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error("Lecture du fichier impossible."));
+    reader.readAsDataURL(blob);
+  });
+
+  /** Réduit l'image si elle est trop grande ou trop lourde (sinon l'envoie telle quelle). */
+  async function prepareImage(file) {
+    if (!/^image\/(png|jpeg|webp|gif)$/.test(file.type)) throw new Error("Choisissez une image JPEG, PNG, WebP ou GIF.");
+
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((resolve, reject) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = () => reject(new Error("Ce fichier n'est pas une image lisible."));
+        i.src = url;
+      });
+
+      const scale = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
+      if (scale === 1 && file.size <= KEEP_ORIGINAL_BELOW) return readAsDataURL(file);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.naturalWidth * scale);
+      canvas.height = Math.round(img.naturalHeight * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff"; // fond blanc pour les images transparentes
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      return canvas.toDataURL("image/jpeg", 0.88);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  async function onImageChosen() {
+    const msg = $("image-message");
+    const file = $("image-file").files[0];
+    pendingImage = null;
+    $("image-upload").disabled = true;
+    $("image-new-preview").classList.add("hidden");
+    if (!file) return;
+
+    try {
+      showMessage(msg, "Préparation de l'image…");
+      pendingImage = await prepareImage(file);
+      $("image-new-preview").src = pendingImage;
+      $("image-new-preview").classList.remove("hidden");
+      $("image-upload").disabled = false;
+      const kb = Math.round(pendingImage.length * 0.75 / 1024);
+      showMessage(msg, `Image prête (${kb} Ko). Cliquez sur « Mettre en ligne ».`);
+    } catch (err) {
+      showMessage(msg, err.message, true);
+    }
+  }
+
+  async function imageAction(button, payload, success) {
+    const msg = $("image-message");
+    await withBusy(button, async () => {
+      try {
+        await adminPost(payload);
+        showMessage(msg, success);
+      } catch (err) {
+        showMessage(msg, err.message, true);
+      }
+    });
+    renderImagePreview(getCachedImageState());
+  }
+
+  async function uploadImage() {
+    if (!pendingImage) return;
+    await imageAction($("image-upload"), { action: "setImage", data: pendingImage }, "✅ Nouvelle image en ligne.");
+    if ($("image-message").classList.contains("admin-success")) {
+      pendingImage = null;
+      $("image-file").value = "";
+      $("image-new-preview").classList.add("hidden");
+      $("image-upload").disabled = true;
+    }
+  }
+
+  function deleteImage() {
+    if (!confirm("Supprimer l'image de la page Planning ?\n\nVous pourrez en remettre une à tout moment.")) return;
+    imageAction($("image-delete"), { action: "deleteImage" }, "🗑️ Image supprimée de la page.");
+  }
+
+  function resetImage() {
+    if (!confirm("Remettre l'image d'origine du site ?")) return;
+    imageAction($("image-reset"), { action: "resetImage" }, "↩️ Image d'origine remise.");
+  }
+
+  /* ------------------------------------------------------------
      🚀 Branchements
      ------------------------------------------------------------ */
   document.addEventListener("DOMContentLoaded", () => {
-    if (!$("admin-open")) return;
+    if (!$("admin-code-modal")) return;
 
-    $("admin-open").addEventListener("click", openCodeModal);
+    // Fenêtre du code (commune aux deux pages)
     $("admin-code-submit").addEventListener("click", submitCode);
     $("admin-code-cancel").addEventListener("click", () => $("admin-code-modal").classList.add("hidden"));
     $("admin-code-input").addEventListener("keydown", (e) => { if (e.key === "Enter") submitCode(); });
 
-    $("admin-close").addEventListener("click", closePanel);
-    $("admin-logout").addEventListener("click", logout);
+    // Page Instructions : points TPL
+    if ($("admin-open")) {
+      $("admin-open").addEventListener("click", () => openCodeModal(openPanel));
+      $("admin-close").addEventListener("click", closePanel);
+      $("admin-logout").addEventListener("click", logout);
+      $("point-save").addEventListener("click", savePoint);
+      document.addEventListener("pointsChanged", () => {
+        if ($("admin-panel").classList.contains("hidden")) return;
+        renderPointsList();
+      });
+    }
 
-    $("point-save").addEventListener("click", savePoint);
+    // Page Planning : image
+    if ($("image-admin-open")) {
+      $("image-admin-open").addEventListener("click", () => openCodeModal(openImagePanel));
+      $("image-panel-close").addEventListener("click", closeImagePanel);
+      $("image-logout").addEventListener("click", () => { sessionStorage.removeItem(CODE_KEY); closeImagePanel(); });
+      $("image-file").addEventListener("change", onImageChosen);
+      $("image-upload").addEventListener("click", uploadImage);
+      $("image-delete").addEventListener("click", deleteImage);
+      $("image-reset").addEventListener("click", resetImage);
+    }
 
     // Fermer en cliquant à côté
-    ["admin-code-modal", "admin-panel"].forEach(id => {
-      $(id).addEventListener("click", (e) => { if (e.target.id === id) $(id).classList.add("hidden"); });
-    });
-
-    document.addEventListener("pointsChanged", () => {
-      if ($("admin-panel").classList.contains("hidden")) return;
-      renderPointsList();
+    ["admin-code-modal", "admin-panel", "image-panel"].forEach(id => {
+      $(id)?.addEventListener("click", (e) => { if (e.target.id === id) $(id).classList.add("hidden"); });
     });
   });
 })();

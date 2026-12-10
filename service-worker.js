@@ -2,7 +2,7 @@
  * 📦 SERVICE WORKER v3.6 — Planning TPL (fix synchronisation)
  ****************************************************/
 
-const CACHE_VERSION = "v4.0";
+const CACHE_VERSION = "v4.1";
 const CACHE_NAME = `tpl-calendar-cache-${CACHE_VERSION}`;
 
 const ASSETS = [

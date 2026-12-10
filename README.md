@@ -112,6 +112,12 @@ Pour l'installer : copier `apps-script/Code.gs` dans Extensions → Apps Script 
 ajouter la propriété de script `ADMIN_CODE` (Paramètres du projet → Propriétés du script),
 puis **Déployer → Gérer les déploiements → Modifier → Nouvelle version**.
 
+## 🖼️ Image de la page Planning
+
+Sous l'image de la page **Planning**, le bouton « 🔒 Modifier l'image » (même code) permet de remplacer l'image,
+de la supprimer ou de remettre l'image d'origine (`programme-tpl.png`).
+Les images envoyées sont rangées dans le dossier Google Drive « Planning TPL — images » ; les anciennes partent à la corbeille.
+
 ## 👥 Inscription
 
 Chaque événement contient de 1 à 3 personnes, avec **nom et prénom obligatoires**.
