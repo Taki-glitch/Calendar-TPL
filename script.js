@@ -50,6 +50,67 @@ async function chargerPoints() {
   }
 }
 
+/**************************************************************
+ * 🖼️ IMAGE DE LA PAGE PLANNING — modifiable par l'administrateur
+ **************************************************************/
+const IMAGE_CACHE_KEY = "tplProgrammeImage";
+const DEFAULT_IMAGE_SRC = "programme-tpl.png";
+
+function getCachedImageState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(IMAGE_CACHE_KEY) || "null");
+    if (saved && saved.status) return saved;
+  } catch (e) { /* ignore */ }
+  return { status: "default", version: "default" };
+}
+
+/** Affiche l'image selon son état : "default" (image du site), "custom" (image envoyée), "none" (masquée). */
+function applyImageState(state) {
+  const img = document.getElementById("programme-image");
+  const section = document.getElementById("programme-section");
+  if (!img) return;
+
+  const status = state?.status === "custom" && !state.data ? "default" : (state?.status || "default");
+  section?.classList.toggle("no-image", status === "none");
+  img.hidden = status === "none";
+  if (status === "custom") img.src = state.data;
+  else if (status === "default") img.src = DEFAULT_IMAGE_SRC;
+  else img.removeAttribute("src");
+
+  document.dispatchEvent(new CustomEvent("imageChanged", { detail: { ...state, status } }));
+}
+
+/** Enregistre (si possible) l'état de l'image dans le navigateur, puis l'affiche. */
+function storeImageState(state) {
+  try {
+    localStorage.setItem(IMAGE_CACHE_KEY, JSON.stringify(state));
+  } catch (e) {
+    // Image trop lourde pour le stockage local : on la redemandera à la prochaine visite
+    localStorage.removeItem(IMAGE_CACHE_KEY);
+  }
+  applyImageState(state);
+}
+
+async function chargerImage() {
+  if (!document.getElementById("programme-image")) return;
+  const cached = getCachedImageState();
+  applyImageState(cached);
+  if (isOffline) return;
+
+  try {
+    const have = cached.status === "custom" && cached.data ? cached.version : "";
+    const url = PROXY_BASE + encodeURIComponent(GAS_URL + "?action=image&have=" + encodeURIComponent(have));
+    const res = await fetch(url, { method: "GET", mode: "cors" });
+    const data = JSON.parse(await res.text());
+    // L'ancien script renvoie la liste des événements : on garde l'image d'origine
+    if (!data || Array.isArray(data) || !data.status || data.status === "error") return;
+    if (data.unchanged) return;
+    storeImageState(data);
+  } catch (err) {
+    console.warn("⚠️ Image non actualisée :", err);
+  }
+}
+
 /** Met à jour la liste « Catégorie » et la légende avec les points TPL. */
 function renderPointsUI() {
   const points = getPoints();
@@ -196,6 +257,9 @@ document.addEventListener("DOMContentLoaded", () => {
     localStorage.setItem("tplConsentAccepted", "true");
     consentModal.classList.add("hidden");
   });
+
+  // Image de la page Planning
+  chargerImage();
 
   // Points TPL puis planning
   renderPointsUI();

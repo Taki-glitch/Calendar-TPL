@@ -117,13 +117,63 @@
 
   <div id="calendar"></div>
 
-  <section class="programme-section">
+  <section class="programme-section" id="programme-section">
     <img
-      src="programme-tpl.png"
+      id="programme-image"
       alt="Programme TPL – Nantes Russe"
       class="programme-image"
     >
+    <noscript><img src="programme-tpl.png" alt="Programme TPL – Nantes Russe" class="programme-image"></noscript>
+    <div class="admin-access">
+      <button id="image-admin-open" class="admin-open-btn" type="button">🔒 Modifier l'image</button>
+    </div>
   </section>
+
+  <!-- FENÊTRE : CODE D'ACCÈS -->
+  <div id="admin-code-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="admin-code-title">
+    <div class="modal-content">
+      <h2 id="admin-code-title">🔒 Accès réservé</h2>
+      <label for="admin-code-input">Code d'accès</label>
+      <input type="password" id="admin-code-input" autocomplete="off" placeholder="Entrez le code" />
+      <p id="admin-code-message" class="admin-message" role="status"></p>
+      <div class="modal-buttons">
+        <button id="admin-code-submit" class="admin-primary" type="button">Valider</button>
+        <button id="admin-code-cancel" class="admin-secondary" type="button">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANNEAU : IMAGE DE LA PAGE -->
+  <div id="image-panel" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="image-panel-title">
+    <div class="modal-content admin-panel-content">
+      <div class="admin-panel-header">
+        <h2 id="image-panel-title">🖼️ Image du planning</h2>
+        <button id="image-panel-close" class="admin-small-btn" type="button" aria-label="Fermer">✕</button>
+      </div>
+
+      <section class="admin-section">
+        <h3>Image actuelle</h3>
+        <img id="image-preview" class="image-preview" alt="Aperçu de l'image actuelle" />
+        <p id="image-preview-empty" class="admin-empty hidden">Aucune image affichée pour le moment.</p>
+      </section>
+
+      <section class="admin-section">
+        <h3>Remplacer l'image</h3>
+        <input type="file" id="image-file" accept="image/png,image/jpeg,image/webp,image/gif" />
+        <img id="image-new-preview" class="image-preview hidden" alt="Aperçu de la nouvelle image" />
+        <button id="image-upload" class="admin-primary admin-wide" type="button" disabled>⬆️ Mettre en ligne cette image</button>
+      </section>
+
+      <section class="admin-section">
+        <h3>Autres actions</h3>
+        <button id="image-delete" class="admin-danger-btn admin-wide" type="button">🗑️ Supprimer l'image</button>
+        <button id="image-reset" class="admin-secondary admin-wide" type="button">↩️ Remettre l'image d'origine</button>
+        <p id="image-message" class="admin-message" role="status"></p>
+      </section>
+
+      <button id="image-logout" class="admin-secondary admin-wide" type="button">🔓 Se déconnecter</button>
+    </div>
+  </div>
 
 
 
@@ -142,6 +192,7 @@
   
   <!-- SCRIPT PRINCIPAL -->
   <script src="script.js"></script>
+  <script src="admin.js"></script>
 
   <!-- SERVICE WORKER -->
   <script>

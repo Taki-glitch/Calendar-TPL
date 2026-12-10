@@ -705,3 +705,23 @@ body.dark .admin-success { color: #6fdc9b; }
 
 .event-error { margin: 0; color: #dc3545; font-size: 0.9rem; text-align: center; }
 .event-error.hidden { display: none; }
+
+/**************************************************************
+ * 🖼️ IMAGE DE LA PAGE PLANNING (administration)
+ **************************************************************/
+.programme-image[hidden] { display: none; }
+.programme-section .admin-access { margin-top: 12px; }
+
+.image-preview {
+  display: block;
+  max-width: 100%;
+  max-height: 260px;
+  margin: 0 auto;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  object-fit: contain;
+}
+.image-preview.hidden, .admin-empty.hidden { display: none; }
+
+.modal-content input[type="file"] { padding: 8px; font-size: 0.9rem; }
+.admin-secondary:disabled { opacity: 0.5; cursor: not-allowed; }

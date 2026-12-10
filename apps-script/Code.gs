@@ -7,12 +7,16 @@
  * Fonctionnalités :
  * ✔ GET                 : renvoie tous les événements au format JSON
  * ✔ GET ?action=points  : renvoie la liste des points TPL (lieux + couleurs)
+ * ✔ GET ?action=image   : renvoie l'image de la page Planning (stockée dans Google Drive)
  * ✔ POST mode "patch"   : ajoute / modifie un événement (tout le monde)
  *                         supprime un événement (code administrateur requis)
  * ✔ POST mode "admin"   : actions réservées, protégées par un code :
  *     - checkCode    : vérifie le code
  *     - addPoint     : ajoute ou modifie un point TPL (nom + couleur)
  *     - deletePoint  : supprime un point TPL
+ *     - setImage     : remplace l'image de la page Planning
+ *     - deleteImage  : masque l'image de la page Planning
+ *     - resetImage   : remet l'image d'origine du site
  * ✔ Email de notification sur ajout / modification par les compagnons
  *
  * 🔐 RÉGLAGES À FAIRE UNE FOIS (Paramètres du projet ⚙️ → Propriétés du script) :
@@ -35,7 +39,11 @@ const DEFAULT_POINTS = [
   ["Pirmil", "#E67E22"]
 ];
 
-const MAX_FAILED_ATTEMPTS = 10; // par heure, avant blocage temporaire
+const MAX_FAILED_ATTEMPTS = 10;
+
+const IMAGE_PROPERTY = "PROGRAMME_IMAGE";          // "" = image d'origine, "none" = masquée, sinon ID Drive
+const IMAGE_FOLDER_NAME = "Planning TPL — images";
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;          // 5 Mo // par heure, avant blocage temporaire
 
 /* ============================================================
    🔐 CODE ADMINISTRATEUR
@@ -170,6 +178,63 @@ function eventToRow(event) {
 }
 
 /* ============================================================
+   🖼️ IMAGE DE LA PAGE PLANNING (Google Drive)
+   ============================================================ */
+
+function getImageFolder() {
+  const folders = DriveApp.getFoldersByName(IMAGE_FOLDER_NAME);
+  return folders.hasNext() ? folders.next() : DriveApp.createFolder(IMAGE_FOLDER_NAME);
+}
+
+function trashCurrentImage() {
+  const current = PropertiesService.getScriptProperties().getProperty(IMAGE_PROPERTY);
+  if (!current || current === "none") return;
+  try { DriveApp.getFileById(current).setTrashed(true); } catch (err) { /* déjà supprimé */ }
+}
+
+/**
+ * Renvoie l'état de l'image. Pour ne pas renvoyer l'image à chaque visite,
+ * le site indique la version qu'il a déjà (paramètre "have").
+ */
+function readImage(have) {
+  const value = PropertiesService.getScriptProperties().getProperty(IMAGE_PROPERTY) || "";
+  if (!value) return { status: "default", version: "default" };
+  if (value === "none") return { status: "none", version: "none" };
+  if (have === value) return { status: "custom", version: value, unchanged: true };
+
+  try {
+    const blob = DriveApp.getFileById(value).getBlob();
+    const data = "data:" + blob.getContentType() + ";base64," + Utilities.base64Encode(blob.getBytes());
+    return { status: "custom", version: value, data: data };
+  } catch (err) {
+    return { status: "default", version: "default" }; // fichier introuvable → image d'origine
+  }
+}
+
+function saveImage(dataUrl) {
+  const match = /^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ""));
+  if (!match) throw new Error("Format d'image non reconnu (JPEG, PNG, WebP ou GIF).");
+
+  const bytes = Utilities.base64Decode(match[2]);
+  if (bytes.length > MAX_IMAGE_BYTES) throw new Error("Image trop lourde (5 Mo maximum).");
+
+  const ext = match[1].split("/")[1].replace("jpeg", "jpg");
+  const name = "programme-tpl-" + Utilities.formatDate(new Date(), "Europe/Paris", "yyyy-MM-dd_HH-mm") + "." + ext;
+  const file = getImageFolder().createFile(Utilities.newBlob(bytes, match[1], name));
+
+  trashCurrentImage();
+  PropertiesService.getScriptProperties().setProperty(IMAGE_PROPERTY, file.getId());
+  return readImage("");
+}
+
+function setImageState(state) {
+  trashCurrentImage();
+  if (state) PropertiesService.getScriptProperties().setProperty(IMAGE_PROPERTY, state);
+  else PropertiesService.getScriptProperties().deleteProperty(IMAGE_PROPERTY);
+  return readImage("");
+}
+
+/* ============================================================
    🌐 GET — Lecture des données
    ============================================================ */
 
@@ -177,6 +242,7 @@ function doGet(e) {
   try {
     const action = e && e.parameter && e.parameter.action;
     if (action === "points") return createJsonResponse(readPoints());
+    if (action === "image") return createJsonResponse(readImage(e.parameter.have || ""));
     return createJsonResponse(readEvents());
   } catch (err) {
     return createJsonResponse({ status: "error", message: err.toString() });
@@ -297,6 +363,15 @@ function handleAdmin(body) {
       sheet.deleteRow(index + 2);
       return { status: "success", points: readPoints() };
     }
+
+    case "setImage":
+      return { status: "success", image: saveImage(body.data) };
+
+    case "deleteImage":
+      return { status: "success", image: setImageState("none") };
+
+    case "resetImage":
+      return { status: "success", image: setImageState("") };
 
     default:
       throw new Error("Action inconnue.");
