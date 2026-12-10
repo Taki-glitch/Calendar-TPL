@@ -13,8 +13,6 @@
  *     - checkCode    : vérifie le code
  *     - addPoint     : ajoute ou modifie un point TPL (nom + couleur)
  *     - deletePoint  : supprime un point TPL
- *     - addSlots     : crée des créneaux libres (éventuellement chaque semaine)
- *     - deleteEvents : supprime des événements / créneaux
  * ✔ Email de notification sur ajout / modification par les compagnons
  *
  * 🔐 RÉGLAGES À FAIRE UNE FOIS (Paramètres du projet ⚙️ → Propriétés du script) :
@@ -37,8 +35,6 @@ const DEFAULT_POINTS = [
   ["Pirmil", "#E67E22"]
 ];
 
-const DEFAULT_SLOT_TITLE = "Créneau libre";
-const MAX_SLOTS_PER_REQUEST = 200;
 const MAX_FAILED_ATTEMPTS = 10; // par heure, avant blocage temporaire
 
 /* ============================================================
@@ -173,25 +169,6 @@ function eventToRow(event) {
   });
 }
 
-/** Supprime les lignes dont l'ID est dans la liste. Renvoie le nombre supprimé. */
-function deleteEventsByIds(ids) {
-  const wanted = new Set(ids.map(String));
-  const sheet = getPlanningSheet();
-  const lastRow = sheet.getLastRow();
-  if (lastRow < 2 || wanted.size === 0) return 0;
-
-  const existingIds = sheet.getRange(2, 1, lastRow - 1).getValues().flat().map(String);
-  let deleted = 0;
-  // Du bas vers le haut pour ne pas décaler les numéros de ligne
-  for (let i = existingIds.length - 1; i >= 0; i--) {
-    if (wanted.has(existingIds[i])) {
-      sheet.deleteRow(i + 2);
-      deleted++;
-    }
-  }
-  return deleted;
-}
-
 /* ============================================================
    🌐 GET — Lecture des données
    ============================================================ */
@@ -319,34 +296,6 @@ function handleAdmin(body) {
       if (index === -1) throw new Error("Point introuvable.");
       sheet.deleteRow(index + 2);
       return { status: "success", points: readPoints() };
-    }
-
-    case "addSlots": {
-      const slots = Array.isArray(body.slots) ? body.slots : [];
-      if (slots.length === 0) throw new Error("Aucun créneau à créer.");
-      if (slots.length > MAX_SLOTS_PER_REQUEST) throw new Error(`Maximum ${MAX_SLOTS_PER_REQUEST} créneaux à la fois.`);
-
-      const rows = slots.map(slot => {
-        if (!slot.start || !slot.end || !slot.category) throw new Error("Créneau incomplet (début, fin et point requis).");
-        return eventToRow({
-          id: Utilities.getUuid(),
-          title: String(slot.title || DEFAULT_SLOT_TITLE).trim() || DEFAULT_SLOT_TITLE,
-          start: slot.start,
-          end: slot.end,
-          allday: false,
-          category: slot.category
-        });
-      });
-
-      const sheet = getPlanningSheet();
-      sheet.getRange(sheet.getLastRow() + 1, 1, rows.length, HEADERS.length).setValues(rows);
-      return { status: "success", message: `${rows.length} créneau(x) créé(s).` };
-    }
-
-    case "deleteEvents": {
-      const ids = Array.isArray(body.ids) ? body.ids : [];
-      const deleted = deleteEventsByIds(ids);
-      return { status: "success", message: `${deleted} événement(s) supprimé(s).` };
     }
 
     default:

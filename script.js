@@ -421,22 +421,173 @@ async function saveEvent(event) {
 }
 
 /**************************************************************
+ * Participants (nom + prénom, 3 maximum)
+ **************************************************************/
+const MAX_PARTICIPANTS = 3;
+
+/** "jean-pierre" → "Jean-Pierre" */
+function formatPrenom(value) {
+  return value.trim().replace(/\s+/g, " ").toLowerCase()
+    .replace(/(^|[\s\-'’])(\p{L})/gu, (m, sep, letter) => sep + letter.toUpperCase());
+}
+
+function formatNom(value) {
+  return value.trim().replace(/\s+/g, " ").toUpperCase();
+}
+
+/** "DUPONT Jean, MARTIN Paul" → [{nom:"DUPONT", prenom:"Jean"}, …] */
+function parseParticipants(title) {
+  if (!title) return [];
+  return String(title)
+    .split(/\s*[,;\/]\s*|\s+et\s+|\s*\+\s*/i)
+    .map(part => part.trim())
+    .filter(Boolean)
+    .map(part => {
+      const words = part.split(/\s+/);
+      const isUpper = (w) => /\p{L}/u.test(w) && w === w.toUpperCase();
+      let n = 0;
+      while (n < words.length - 1 && isUpper(words[n])) n++;
+      if (n === 0) n = 1; // pas de majuscules : premier mot = nom
+      return { nom: words.slice(0, n).join(" "), prenom: words.slice(n).join(" ") };
+    });
+}
+
+/** Lignes « Nom / Prénom » de la modale */
+function renderParticipantRows(participants, t) {
+  const container = document.getElementById("participants");
+  const addBtn = document.getElementById("add-participant");
+  if (!container) return;
+  container.innerHTML = "";
+
+  const rows = participants.length ? participants.slice(0, MAX_PARTICIPANTS) : [{ nom: "", prenom: "" }];
+  rows.forEach((p, i) => addParticipantRow(p, i, t));
+  updateAddParticipantButton(t);
+
+  if (addBtn) {
+    addBtn.onclick = () => {
+      const count = container.querySelectorAll(".participant-row").length;
+      if (count >= MAX_PARTICIPANTS) return;
+      addParticipantRow({ nom: "", prenom: "" }, count, t);
+      updateAddParticipantButton(t);
+      container.querySelectorAll(".participant-nom")[count]?.focus();
+    };
+  }
+}
+
+function addParticipantRow(p, index, t) {
+  const container = document.getElementById("participants");
+  const row = document.createElement("div");
+  row.className = "participant-row";
+
+  const label = document.createElement("div");
+  label.className = "participant-label";
+  label.textContent = `${t.person} ${index + 1}`;
+
+  const nom = document.createElement("input");
+  nom.type = "text";
+  nom.className = "participant-nom";
+  nom.placeholder = t.nomPlaceholder;
+  nom.autocomplete = "off";
+  nom.setAttribute("aria-label", `${t.nomPlaceholder} (${t.person} ${index + 1})`);
+  nom.value = formatNom(p.nom || "");
+  nom.addEventListener("input", () => {
+    // Nom écrit automatiquement en MAJUSCULES, sans faire sauter le curseur
+    const { selectionStart, selectionEnd } = nom;
+    nom.value = nom.value.toUpperCase();
+    nom.setSelectionRange(selectionStart, selectionEnd);
+    nom.classList.remove("input-error");
+  });
+
+  const prenom = document.createElement("input");
+  prenom.type = "text";
+  prenom.className = "participant-prenom";
+  prenom.placeholder = t.prenomPlaceholder;
+  prenom.autocomplete = "off";
+  prenom.setAttribute("aria-label", `${t.prenomPlaceholder} (${t.person} ${index + 1})`);
+  prenom.value = p.prenom || "";
+  prenom.addEventListener("input", () => prenom.classList.remove("input-error"));
+  prenom.addEventListener("blur", () => { prenom.value = formatPrenom(prenom.value); });
+
+  const fields = document.createElement("div");
+  fields.className = "participant-fields";
+  fields.append(nom, prenom);
+
+  if (index > 0) {
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "participant-remove";
+    remove.title = t.remove;
+    remove.setAttribute("aria-label", t.remove);
+    remove.textContent = "✕";
+    remove.onclick = () => {
+      const current = readParticipantInputs().filter((_, i) => i !== index);
+      renderParticipantRows(current, t);
+    };
+    fields.appendChild(remove);
+  }
+
+  row.append(label, fields);
+  container.appendChild(row);
+}
+
+function updateAddParticipantButton(t) {
+  const addBtn = document.getElementById("add-participant");
+  const count = document.querySelectorAll("#participants .participant-row").length;
+  if (!addBtn) return;
+  addBtn.textContent = t.addPerson;
+  addBtn.classList.toggle("hidden", count >= MAX_PARTICIPANTS);
+}
+
+function readParticipantInputs() {
+  return [...document.querySelectorAll("#participants .participant-row")].map(row => ({
+    nom: row.querySelector(".participant-nom").value,
+    prenom: row.querySelector(".participant-prenom").value
+  }));
+}
+
+/** Vérifie les participants ; renvoie le titre « NOM Prénom, NOM Prénom » ou null. */
+function validateParticipants(t) {
+  const rows = [...document.querySelectorAll("#participants .participant-row")];
+  const people = [];
+  let ok = true;
+
+  rows.forEach((row, i) => {
+    const nomInput = row.querySelector(".participant-nom");
+    const prenomInput = row.querySelector(".participant-prenom");
+    const nom = formatNom(nomInput.value);
+    const prenom = formatPrenom(prenomInput.value);
+    const empty = !nom && !prenom;
+
+    if (empty && i > 0) return; // ligne facultative laissée vide
+    nomInput.classList.toggle("input-error", !nom);
+    prenomInput.classList.toggle("input-error", !prenom);
+    if (!nom || !prenom) { ok = false; return; }
+
+    nomInput.value = nom;
+    prenomInput.value = prenom;
+    people.push(`${nom} ${prenom}`);
+  });
+
+  return ok && people.length ? people.join(", ") : null;
+}
+
+/**************************************************************
  * Modale événement
  **************************************************************/
 function openEventModal(event = null, info = null) {
   const modal = document.getElementById("event-modal");
   if (!modal) return;
   const modalContent = modal.querySelector(".modal-content");
-  const titleInput = document.getElementById("event-title");
   const startInput = document.getElementById("event-start");
   const endInput = document.getElementById("event-end");
   const categorySelect = document.getElementById("event-category");
   const saveBtn = document.getElementById("save-event");
   const cancelBtn = document.getElementById("cancel-event");
   const modalTitle = document.getElementById("modal-title");
+  const errorBox = document.getElementById("event-error");
 
   const labels = {
-    titleLabel: document.querySelector('label[for="event-title"]'),
+    participantsLabel: document.getElementById("participants-label"),
     startLabel: document.querySelector('label[for="event-start"]'),
     endLabel: document.querySelector('label[for="event-end"]'),
     categoryLabel: document.querySelector('label[for="event-category"]')
@@ -448,55 +599,66 @@ function openEventModal(event = null, info = null) {
       editEvent: "Modifier l’événement",
       save: "💾 Enregistrer",
       cancel: "Annuler",
-      titleLabel: "Titre",
+      participantsLabel: "Participants (3 maximum)",
+      person: "Personne",
+      nomPlaceholder: "NOM",
+      prenomPlaceholder: "Prénom",
+      addPerson: "➕ Ajouter une personne",
+      remove: "Retirer cette personne",
       startLabel: "Début",
       endLabel: "Fin",
-      categoryLabel: "Catégorie",
-      titlePlaceholder: "Entrez un titre",
-      startPlaceholder: "Sélectionnez la date de début",
-      endPlaceholder: "Sélectionnez la date de fin"
+      categoryLabel: "Point TPL",
+      errorNames: "Indiquez le nom et le prénom de chaque personne.",
+      errorStart: "Indiquez la date et l’heure de début.",
+      errorEnd: "La fin doit être après le début."
     },
     ru: {
       newEvent: "Новое событие",
       editEvent: "Редактировать событие",
       save: "💾 Сохранить",
       cancel: "Отмена",
-      titleLabel: "Название",
+      participantsLabel: "Участники (не более 3)",
+      person: "Участник",
+      nomPlaceholder: "ФАМИЛИЯ",
+      prenomPlaceholder: "Имя",
+      addPerson: "➕ Добавить участника",
+      remove: "Удалить участника",
       startLabel: "Начало",
       endLabel: "Конец",
-      categoryLabel: "Категория",
-      titlePlaceholder: "Введите название",
-      startPlaceholder: "Выберите дату начала",
-      endPlaceholder: "Выберите дату окончания"
+      categoryLabel: "Точка стенда",
+      errorNames: "Укажите фамилию и имя каждого участника.",
+      errorStart: "Укажите дату и время начала.",
+      errorEnd: "Конец должен быть позже начала."
     }
   };
 
   const t = texts[currentLang] || texts.fr;
 
-  if (labels.titleLabel) labels.titleLabel.textContent = t.titleLabel;
+  if (labels.participantsLabel) labels.participantsLabel.textContent = t.participantsLabel;
   if (labels.startLabel) labels.startLabel.textContent = t.startLabel;
   if (labels.endLabel) labels.endLabel.textContent = t.endLabel;
   if (labels.categoryLabel) labels.categoryLabel.textContent = t.categoryLabel;
-  if (titleInput) titleInput.placeholder = t.titlePlaceholder;
-  if (startInput) startInput.placeholder = t.startPlaceholder;
-  if (endInput) endInput.placeholder = t.endPlaceholder;
   if (saveBtn) saveBtn.textContent = t.save;
   if (cancelBtn) cancelBtn.textContent = t.cancel;
   modalTitle && (modalTitle.textContent = event ? t.editEvent : t.newEvent);
 
-  modal.classList.remove("hidden");
-  setTimeout(() => titleInput?.focus(), 300);
+  const showError = (text) => {
+    if (!errorBox) return;
+    errorBox.textContent = text || "";
+    errorBox.classList.toggle("hidden", !text);
+  };
+  showError("");
 
   if (!event) {
     // Création : valeurs par défaut
-    titleInput.value = "";
+    renderParticipantRows([], t);
     startInput.value = info?.startStr?.slice(0, 16) || "";
     endInput.value = info?.endStr?.slice(0, 16) || "";
     categorySelect.value = getPoints()[0]?.name || "";
     cancelBtn?.classList.remove("hidden");
   } else {
-    // Édition : on restaure correctement la catégorie depuis extendedProps ou event.category
-    titleInput.value = event.title || "";
+    // Édition : on retrouve les personnes à partir du titre
+    renderParticipantRows(parseParticipants(event.title), t);
     startInput.value = event.startStr ? event.startStr.slice(0, 16) : "";
     endInput.value = event.endStr ? event.endStr.slice(0, 16) : startInput.value;
     const category = event.extendedProps?.category || event.category || "Autre";
@@ -511,16 +673,24 @@ function openEventModal(event = null, info = null) {
     cancelBtn?.classList.add("hidden");
   }
 
+  modal.classList.remove("hidden");
+  setTimeout(() => document.querySelector("#participants .participant-nom")?.focus(), 300);
+
   const closeModal = () => modal.classList.add("hidden");
   modal.onclick = (e) => { if (!modalContent.contains(e.target)) closeModal(); };
+  if (cancelBtn) cancelBtn.onclick = closeModal;
 
   if (saveBtn) {
-    // on retire tout gestionnaire précédent pour éviter doublons si modal réutilisée
-    saveBtn.onclick = null;
     saveBtn.onclick = () => {
+      const title = validateParticipants(t);
+      if (!title) return showError(t.errorNames);
+      if (!startInput.value) return showError(t.errorStart);
+      if (endInput.value && endInput.value < startInput.value) return showError(t.errorEnd);
+      showError("");
+
       const newEvent = {
         id: event ? event.id : (crypto?.randomUUID ? crypto.randomUUID() : Date.now().toString()),
-        title: titleInput.value.trim() || "(Sans titre)",
+        title,
         start: startInput.value,
         end: endInput.value || startInput.value,
         category: categorySelect.value || "Autre"
@@ -547,6 +717,4 @@ function openEventModal(event = null, info = null) {
       closeModal();
     };
   }
-
-  cancelBtn?.addEventListener("click", closeModal);
 }

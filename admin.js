@@ -1,12 +1,11 @@
-// admin.js — Panneau d'administration (page Instructions), protégé par un code
+// admin.js — Gestion des points TPL (page Instructions), protégée par un code
 // Le code est vérifié par le Google Apps Script : il n'est jamais écrit dans ce fichier.
-// Dépend de script.js (PROXY_URL, getPoints, setPoints, getCategoryColor, isOffline).
+// Dépend de script.js (PROXY_URL, getPoints, setPoints).
 
 (() => {
   const CODE_KEY = "tplAdminCode"; // gardé seulement le temps de l'onglet (sessionStorage)
 
   const $ = (id) => document.getElementById(id);
-  let allEvents = [];
 
   /* ------------------------------------------------------------
      🌐 Appels au script Google
@@ -31,20 +30,9 @@
     return data;
   }
 
-  async function fetchEvents() {
-    const res = await fetch(PROXY_URL, { method: "GET", mode: "cors" });
-    const data = JSON.parse(await res.text());
-    if (!Array.isArray(data)) throw new Error("Impossible de lire le planning.");
-    localStorage.setItem("tplEvents", JSON.stringify(data));
-    return data;
-  }
-
   /* ------------------------------------------------------------
      🧰 Utilitaires
      ------------------------------------------------------------ */
-  const pad = (n) => String(n).padStart(2, "0");
-  const toLocalDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-
   function showMessage(el, text, isError = false) {
     el.textContent = text;
     el.classList.toggle("admin-error", isError);
@@ -59,15 +47,6 @@
       button.disabled = false;
       button.textContent = label;
     }
-  }
-
-  function formatEvent(e) {
-    const start = new Date(e.start);
-    const end = new Date(e.end);
-    if (isNaN(start)) return e.start || "(sans date)";
-    const day = start.toLocaleDateString("fr-FR", { weekday: "short", day: "2-digit", month: "2-digit", year: "numeric" });
-    const t = (d) => d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-    return `${day} ${t(start)}${isNaN(end) ? "" : "–" + t(end)}`;
   }
 
   /* ------------------------------------------------------------
@@ -105,9 +84,6 @@
   function openPanel() {
     $("admin-panel").classList.remove("hidden");
     renderPointsList();
-    fillPointSelects();
-    if (!$("slot-date").value) $("slot-date").value = toLocalDate(new Date());
-    loadEventsList();
   }
 
   function closePanel() {
@@ -158,19 +134,6 @@
     });
   }
 
-  function fillPointSelects() {
-    const points = getPoints();
-    [["slot-point", false], ["delete-filter", true]].forEach(([id, withAll]) => {
-      const select = $(id);
-      if (!select) return;
-      const current = select.value;
-      select.innerHTML = "";
-      if (withAll) select.appendChild(new Option("Tous les points", ""));
-      points.forEach(p => select.appendChild(new Option(p.name, p.name)));
-      if ([...select.options].some(o => o.value === current)) select.value = current;
-    });
-  }
-
   async function savePoint() {
     const msg = $("admin-points-message");
     const name = $("point-name").value.trim();
@@ -190,7 +153,7 @@
 
   async function deletePoint(name, button) {
     const msg = $("admin-points-message");
-    if (!confirm(`Supprimer le point « ${name} » ?\n\nLes créneaux déjà créés pour ce point restent dans le planning.`)) return;
+    if (!confirm(`Supprimer le point « ${name} » ?\n\nLes événements déjà inscrits sur ce point restent dans le planning.`)) return;
     await withBusy(button, async () => {
       try {
         await adminPost({ action: "deletePoint", name });
@@ -199,135 +162,6 @@
         showMessage(msg, err.message, true);
       }
     });
-  }
-
-  /* ---------- ➕ Création de créneaux ---------- */
-  function buildSlots() {
-    const category = $("slot-point").value;
-    const date = $("slot-date").value;
-    const start = $("slot-start").value;
-    const end = $("slot-end").value;
-    const weeks = Math.max(1, Math.min(52, parseInt($("slot-weeks").value, 10) || 1));
-    const title = $("slot-title").value.trim();
-
-    if (!category) throw new Error("Choisissez un point TPL.");
-    if (!date || !start || !end) throw new Error("Indiquez la date, l'heure de début et l'heure de fin.");
-    if (end <= start) throw new Error("L'heure de fin doit être après l'heure de début.");
-
-    const [y, m, d] = date.split("-").map(Number);
-    const slots = [];
-    for (let i = 0; i < weeks; i++) {
-      const day = toLocalDate(new Date(y, m - 1, d + 7 * i));
-      slots.push({ category, title, start: `${day}T${start}`, end: `${day}T${end}` });
-    }
-    return slots;
-  }
-
-  async function createSlots() {
-    const msg = $("admin-slots-message");
-    let slots;
-    try { slots = buildSlots(); } catch (err) { return showMessage(msg, err.message, true); }
-
-    const n = slots.length;
-    if (n > 1 && !confirm(`Créer ${n} créneaux (un par semaine) ?`)) return;
-
-    await withBusy($("slot-create"), async () => {
-      try {
-        const data = await adminPost({ action: "addSlots", slots });
-        showMessage(msg, "✅ " + (data.message || `${n} créneau(x) créé(s).`));
-        loadEventsList();
-      } catch (err) {
-        showMessage(msg, err.message, true);
-      }
-    });
-  }
-
-  /* ---------- 🗑️ Suppression de créneaux / événements ---------- */
-  async function loadEventsList() {
-    const msg = $("admin-delete-message");
-    showMessage(msg, "Chargement du planning…");
-    try {
-      allEvents = await fetchEvents();
-      showMessage(msg, "");
-    } catch (err) {
-      allEvents = JSON.parse(localStorage.getItem("tplEvents") || "[]");
-      showMessage(msg, "Planning non actualisé (hors ligne ?) : liste locale affichée.", true);
-    }
-    renderEventsList();
-  }
-
-  function renderEventsList() {
-    const list = $("admin-events-list");
-    const filter = $("delete-filter").value;
-    const showPast = $("delete-show-past").checked;
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-
-    const events = allEvents
-      .filter(e => e && e.id)
-      .filter(e => !filter || e.category === filter)
-      .filter(e => showPast || isNaN(new Date(e.start)) || new Date(e.end || e.start) >= today)
-      .sort((a, b) => new Date(a.start) - new Date(b.start));
-
-    list.innerHTML = "";
-    if (!events.length) {
-      const li = document.createElement("li");
-      li.className = "admin-empty";
-      li.textContent = "Aucun créneau à afficher.";
-      list.appendChild(li);
-    }
-
-    events.forEach(e => {
-      const li = document.createElement("li");
-      li.className = "admin-row";
-
-      const label = document.createElement("label");
-      label.className = "admin-row-label admin-check";
-
-      const box = document.createElement("input");
-      box.type = "checkbox";
-      box.value = e.id;
-
-      const dot = document.createElement("span");
-      dot.className = "legend-color";
-      dot.style.background = getCategoryColor(e.category);
-
-      const text = document.createElement("span");
-      text.textContent = `${formatEvent(e)} · ${e.category || "?"} · ${e.title || "(sans titre)"}`;
-
-      label.append(box, dot, text);
-      li.appendChild(label);
-      list.appendChild(li);
-    });
-    updateDeleteButton();
-  }
-
-  function selectedIds() {
-    return [...$("admin-events-list").querySelectorAll("input[type=checkbox]:checked")].map(b => b.value);
-  }
-
-  function updateDeleteButton() {
-    const n = selectedIds().length;
-    $("delete-selected").textContent = n ? `🗑️ Supprimer (${n})` : "🗑️ Supprimer la sélection";
-    $("delete-selected").disabled = n === 0;
-  }
-
-  async function deleteSelected() {
-    const msg = $("admin-delete-message");
-    const ids = selectedIds();
-    if (!ids.length) return;
-    if (!confirm(`Supprimer définitivement ${ids.length} créneau(x) du planning ?`)) return;
-
-    await withBusy($("delete-selected"), async () => {
-      try {
-        const data = await adminPost({ action: "deleteEvents", ids });
-        await loadEventsList();
-        showMessage(msg, "✅ " + (data.message || "Supprimé."));
-      } catch (err) {
-        showMessage(msg, err.message, true);
-      }
-    });
-    updateDeleteButton();
   }
 
   /* ------------------------------------------------------------
@@ -345,12 +179,6 @@
     $("admin-logout").addEventListener("click", logout);
 
     $("point-save").addEventListener("click", savePoint);
-    $("slot-create").addEventListener("click", createSlots);
-    $("delete-filter").addEventListener("change", renderEventsList);
-    $("delete-show-past").addEventListener("change", renderEventsList);
-    $("delete-refresh").addEventListener("click", loadEventsList);
-    $("delete-selected").addEventListener("click", deleteSelected);
-    $("admin-events-list").addEventListener("change", updateDeleteButton);
 
     // Fermer en cliquant à côté
     ["admin-code-modal", "admin-panel"].forEach(id => {
@@ -360,8 +188,6 @@
     document.addEventListener("pointsChanged", () => {
       if ($("admin-panel").classList.contains("hidden")) return;
       renderPointsList();
-      fillPointSelects();
-      renderEventsList();
     });
   });
 })();

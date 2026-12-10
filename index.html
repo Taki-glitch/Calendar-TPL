@@ -86,8 +86,9 @@
     <div class="modal-content">
       <h2 id="modal-title">Nouvel événement</h2>
 
-      <label for="event-title">Titre</label>
-      <input type="text" id="event-title" placeholder="Entrez un titre" />
+      <div id="participants-label" class="participants-label">Participants (3 maximum)</div>
+      <div id="participants"></div>
+      <button type="button" id="add-participant" class="add-participant-btn">➕ Ajouter une personne</button>
 
       <label for="event-start">Début</label>
       <input type="datetime-local" id="event-start" />
@@ -95,7 +96,7 @@
       <label for="event-end">Fin</label>
       <input type="datetime-local" id="event-end" />
 
-      <label for="event-category">Catégorie</label>
+      <label for="event-category">Point TPL</label>
       <select id="event-category">
         <option>Hôtel-Dieu</option>
         <option>Gréneraie/Resto du Cœur</option>
@@ -104,6 +105,8 @@
         <option>France Terre d’Asile</option>
         <option>Pirmil</option>
       </select>
+
+      <p id="event-error" class="event-error hidden" role="alert"></p>
 
       <div class="modal-buttons">
         <button id="save-event">💾 Enregistrer</button>

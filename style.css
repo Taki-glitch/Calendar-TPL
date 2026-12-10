@@ -664,3 +664,44 @@ body.dark .consent-content {
 .admin-error { color: #dc3545; }
 .admin-success { color: #198754; }
 body.dark .admin-success { color: #6fdc9b; }
+
+/**************************************************************
+ * 👥 PARTICIPANTS (modale d'événement)
+ **************************************************************/
+.participants-label { font-weight: 600; }
+
+#participants { display: flex; flex-direction: column; gap: 8px; }
+
+.participant-label { font-size: 0.85rem; color: #888; margin-bottom: 2px; }
+
+.participant-fields { display: flex; gap: 6px; align-items: center; }
+.modal-content .participant-fields input { flex: 1; min-width: 0; }
+.modal-content .participant-nom { text-transform: uppercase; }
+.modal-content .participant-nom::placeholder { text-transform: none; }
+
+.participant-remove {
+  flex: 0 0 auto;
+  border: none;
+  background: rgba(128, 128, 128, 0.15);
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+.participant-remove:hover { background: rgba(220, 53, 69, 0.25); }
+
+.add-participant-btn {
+  align-self: flex-start;
+  border: 1px dashed var(--primary);
+  background: transparent;
+  color: var(--primary);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+.add-participant-btn.hidden { display: none; }
+
+.modal-content input.input-error { border-color: #dc3545; box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.2); }
+
+.event-error { margin: 0; color: #dc3545; font-size: 0.9rem; text-align: center; }
+.event-error.hidden { display: none; }
