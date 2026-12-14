@@ -475,7 +475,7 @@ async function saveEvent(event) {
     try {
       await fetch(PROXY_URL, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "text/plain;charset=utf-8" }, // pas de requête préalable CORS
         body: JSON.stringify({ mode: "patch", data: [event] }),
       });
     } catch (err) {

@@ -39,18 +39,19 @@ const DEFAULT_POINTS = [
   ["Pirmil", "#E67E22"]
 ];
 
-const MAX_FAILED_ATTEMPTS = 10;
+const MAX_FAILED_ATTEMPTS = 10; // par heure, avant blocage temporaire
 
 const IMAGE_PROPERTY = "PROGRAMME_IMAGE";          // "" = image d'origine, "none" = masquée, sinon ID Drive
 const IMAGE_FOLDER_NAME = "Planning TPL — images";
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;          // 5 Mo // par heure, avant blocage temporaire
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;          // 5 Mo
 
 /* ============================================================
    🔐 CODE ADMINISTRATEUR
    ============================================================ */
 
 function isAdminCodeValid(code) {
-  const expected = PropertiesService.getScriptProperties().getProperty("ADMIN_CODE");
+  // trim() : un espace ou un retour à la ligne copié avec le code ne doit pas le rendre faux
+  const expected = String(PropertiesService.getScriptProperties().getProperty("ADMIN_CODE") || "").trim();
   if (!expected) throw new Error("ADMIN_CODE n'est pas configuré dans les propriétés du script.");
 
   const cache = CacheService.getScriptCache();
@@ -59,10 +60,19 @@ function isAdminCodeValid(code) {
     throw new Error("Trop de tentatives. Réessayez dans une heure.");
   }
 
-  if (String(code || "") === expected) return true;
+  if (String(code || "").trim() === expected) return true;
 
   cache.put("adminFailures", String(failures + 1), 3600);
   return false;
+}
+
+/**
+ * À lancer à la main depuis l'éditeur (menu ▶ Exécuter) si le site affiche
+ * « Trop de tentatives » : remet le compteur d'échecs à zéro.
+ */
+function debloquerCodeAdmin() {
+  CacheService.getScriptCache().remove("adminFailures");
+  console.log("Compteur de tentatives remis à zéro.");
 }
 
 function requireAdmin(code) {

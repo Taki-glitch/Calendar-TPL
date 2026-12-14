@@ -15,16 +15,25 @@
      ------------------------------------------------------------ */
   async function adminPost(payload) {
     if (!navigator.onLine) throw new Error("Vous êtes hors ligne.");
-    const res = await fetch(PROXY_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ mode: "admin", code: sessionStorage.getItem(CODE_KEY) || "", ...payload })
-    });
+    let res;
+    try {
+      // "text/plain" évite la requête préalable CORS (OPTIONS) que le proxy
+      // Cloudflare ne transmet pas : le script Google lit le JSON quand même.
+      res = await fetch(PROXY_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ mode: "admin", code: sessionStorage.getItem(CODE_KEY) || "", ...payload })
+      });
+    } catch (e) {
+      throw new Error("Impossible de joindre le serveur (" + e.message + ").");
+    }
+    const text = await res.text();
     let data;
     try {
-      data = JSON.parse(await res.text());
+      data = JSON.parse(text);
     } catch (e) {
-      throw new Error("Réponse inattendue du serveur. Le script Google a-t-il bien été mis à jour ?");
+      console.warn("Réponse du serveur :", res.status, text.slice(0, 500));
+      throw new Error("Réponse inattendue du serveur (HTTP " + res.status + "). Le script Google a-t-il bien été redéployé en « Nouvelle version » ?");
     }
     if (!data || data.status !== "success") {
       throw new Error((data && data.message ? data.message : "Erreur inconnue").replace(/^Error:\s*/, ""));
