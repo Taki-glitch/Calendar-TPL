@@ -2,7 +2,7 @@
  * 📦 SERVICE WORKER v3.6 — Planning TPL (fix synchronisation)
  ****************************************************/
 
-const CACHE_VERSION = "v4.1";
+const CACHE_VERSION = "v4.2";
 const CACHE_NAME = `tpl-calendar-cache-${CACHE_VERSION}`;
 
 const ASSETS = [
@@ -67,6 +67,10 @@ self.addEventListener("fetch", (event) => {
 
   // ❌ On ne touche pas aux extensions / data URIs
   if (request.url.startsWith("chrome-extension") || request.url.startsWith("data:")) return;
+
+  // ❌ Les envois (POST) vont directement au réseau : une erreur ne doit pas
+  // être remplacée par une fausse réponse vide.
+  if (request.method !== "GET") return;
 
   // 🟦 1) CAS SPÉCIAL : Données du planning → NETWORK FIRST
   if (isDynamicDataRequest(request)) {
