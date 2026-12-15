@@ -12,7 +12,8 @@ Site en ligne : https://taki-glitch.github.io/Calendar-TPL/
 
 - 📆 **Planning** avec FullCalendar
   - ordinateur : vues Mois / Semaine / Jour ;
-  - téléphone : vue **Liste** (créneaux de la semaine, avec les noms et le point TPL) ou **Jour**.
+  - téléphone : vue **Semaine** par défaut, et boutons en haut pour passer en **Jour** ou en **Liste**
+    (créneaux de la semaine, avec les noms et le point TPL).
 - 👥 **Inscription** de 1 à 3 personnes, nom et prénom obligatoires
   (le nom est mis en majuscules : `DUPONT Jean, MARTIN Paul`).
 - ✏️ **Modification** : on clique sur un créneau pour changer les personnes, l'heure ou le point TPL.
@@ -92,7 +93,7 @@ En cas de doute, augmenter `CACHE_VERSION` dans `service-worker.js`.
 
 ## 👤 Auteur
 
-Timothé Devin — inscriptions gérées par Gleb VALIVAKHIN.
+Timothé Devin. Contact pour les inscriptions, les affiches et les incidents : Gleb VALIVAKHIN.
 
 ## 📄 Licence
 

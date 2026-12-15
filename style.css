@@ -789,7 +789,11 @@ body.dark .lang-menu { background: var(--card-dark); color: var(--text-dark); }
   /* Barre d'outils du calendrier sur deux lignes, boutons plus grands au doigt */
   #planning .fc-header-toolbar { flex-wrap: wrap; gap: 8px; }
   #planning .fc-toolbar-title { font-size: 1.05rem; text-align: center; }
+  #planning .fc-header-toolbar .fc-toolbar-chunk:nth-child(1) { order: -2; flex-basis: 100%; display: flex; justify-content: center; }
+  #planning .fc-header-toolbar .fc-toolbar-chunk:nth-child(1) .fc-button-group { width: 100%; }
+  #planning .fc-header-toolbar .fc-toolbar-chunk:nth-child(1) .fc-button { flex: 1; }
   #planning .fc-header-toolbar .fc-toolbar-chunk:nth-child(2) { order: -1; flex-basis: 100%; }
+  #planning .fc-header-toolbar .fc-toolbar-chunk:nth-child(3) { margin: 0 auto; }
   #planning .fc-button { padding: 8px 12px; font-size: 0.95rem; }
   #planning .fc-list-event td { padding: 10px 12px; }
   #planning .fc-list-event-time { white-space: nowrap; }

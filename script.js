@@ -640,18 +640,18 @@ function renderCalendar(events) {
   }
 
   const mobile = isMobile();
-  // Ancienne vue « semaine » sur mobile → vue liste, plus lisible
-  if (mobile && view && !["listWeek", "timeGridDay"].includes(view)) view = null;
+  // La vue « mois » n'existe pas sur mobile
+  if (mobile && view === "dayGridMonth") view = null;
   if (!mobile && view && view.startsWith("list")) view = null;
 
   calendar = new FullCalendar.Calendar(calendarEl, {
     locale: (LANGS[currentLang] || LANGS.fr).fc,
     firstDay: 1,
     nowIndicator: true,
-    initialView: view || (mobile ? "listWeek" : "dayGridMonth"),
+    initialView: view || (mobile ? "timeGridWeek" : "dayGridMonth"),
     initialDate: date || undefined,
     headerToolbar: mobile
-      ? { left: "prev,next today", center: "title", right: "listWeek,timeGridDay" }
+      ? { left: "timeGridDay,timeGridWeek,listWeek", center: "title", right: "prev,next today" }
       : { left: "prev,next today", center: "title", right: "dayGridMonth,timeGridWeek,timeGridDay" },
     buttonText: { today: t("today"), month: t("month"), week: t("week"), day: t("day"), list: t("list") },
     noEventsText: t("noEvents"),
