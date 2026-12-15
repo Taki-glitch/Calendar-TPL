@@ -468,7 +468,6 @@ body.dark .modal-content select {
 
 #save-event { background: var(--primary); color: white; }
 #cancel-event { background: #888; color: white; }
-#delete-event { background: #dc3545; color: white; }
 
 .modal-buttons button:hover { opacity: 0.9; }
 .modal-buttons button:active { transform: scale(0.96); opacity: 0.8; }
@@ -725,3 +724,82 @@ body.dark .admin-success { color: #6fdc9b; }
 
 .modal-content input[type="file"] { padding: 8px; font-size: 0.9rem; }
 .admin-secondary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+/**************************************************************
+ * 🌍 MENU DES LANGUES
+ **************************************************************/
+.lang-menu {
+  position: fixed;
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  min-width: 170px;
+  padding: 6px;
+  border-radius: 10px;
+  background: var(--card-light);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+body.dark .lang-menu { background: var(--card-dark); color: var(--text-dark); }
+
+.lang-menu-item {
+  background: none;
+  border: none;
+  color: inherit;
+  text-align: left;
+  font-size: 1rem;
+  padding: 9px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.lang-menu-item:hover { background: rgba(128, 128, 128, 0.15); }
+.lang-menu-item.active { font-weight: 700; color: var(--primary); }
+
+/**************************************************************
+ * 🗑️ SUPPRESSION D'UN CRÉNEAU (administrateur)
+ **************************************************************/
+.delete-event-btn {
+  background: none;
+  border: none;
+  color: #888;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  cursor: pointer;
+  padding: 4px;
+  align-self: center;
+}
+.delete-event-btn:hover { color: #dc3545; }
+.delete-event-btn.hidden { display: none; }
+
+.delete-slot-card {
+  border-left: 4px solid #dc3545;
+  background: rgba(220, 53, 69, 0.08);
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.delete-slot-card p { margin: 4px 0; }
+.delete-slot-names { font-weight: 700; }
+
+/**************************************************************
+ * 📱 VUE LISTE (mobile)
+ **************************************************************/
+.list-event-names { font-weight: 600; white-space: normal; }
+.list-event-place { font-size: 0.85rem; opacity: 0.75; margin-top: 2px; }
+
+@media (max-width: 900px) {
+  /* Barre d'outils du calendrier sur deux lignes, boutons plus grands au doigt */
+  #planning .fc-header-toolbar { flex-wrap: wrap; gap: 8px; }
+  #planning .fc-toolbar-title { font-size: 1.05rem; text-align: center; }
+  #planning .fc-header-toolbar .fc-toolbar-chunk:nth-child(2) { order: -1; flex-basis: 100%; }
+  #planning .fc-button { padding: 8px 12px; font-size: 0.95rem; }
+  #planning .fc-list-event td { padding: 10px 12px; }
+  #planning .fc-list-event-time { white-space: nowrap; }
+  #planning .fc-list-day-cushion { padding: 8px 12px; }
+}
+
+/* Calendrier en mode sombre (vue liste notamment) */
+body.dark #planning {
+  --fc-page-bg-color: var(--card-dark);
+  --fc-neutral-bg-color: #353a42;
+  --fc-list-event-hover-bg-color: #353a42;
+  --fc-border-color: #444;
+}

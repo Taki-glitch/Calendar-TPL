@@ -146,6 +146,206 @@ function renderPointsUI() {
   document.dispatchEvent(new CustomEvent("pointsChanged", { detail: points }));
 }
 
+/**************************************************************
+ * 🌍 LANGUES — français, russe, ukrainien, arménien
+ **************************************************************/
+const LANGS = {
+  fr: { flag: "🇫🇷", label: "Français",   fc: "fr" },
+  ru: { flag: "🇷🇺", label: "Русский",    fc: "ru" },
+  uk: { flag: "🇺🇦", label: "Українська", fc: "uk" },
+  hy: { flag: "🇦🇲", label: "Հայերեն",    fc: "hy-am" }
+};
+
+const I18N = {
+  fr: {
+    navPlanning: "Planning",
+    navInstructions: "Instructions",
+    openMenu: "Ouvrir le menu",
+    closeMenu: "Fermer le menu",
+    changeTheme: "Changer de thème",
+    changeLang: "Changer de langue",
+    offlineBanner: "🚫 Vous êtes hors ligne — mode local activé",
+    loading: "Chargement du calendrier...",
+    loadingOffline: "Mode hors ligne — données locales...",
+    addEvent: "Ajouter un événement",
+    consent: "En utilisant ce planning, vous acceptez d’écrire vos noms et prénoms. Aucune autre donnée personnelle n’est enregistrée.",
+    consentAccept: "J'accepte",
+    today: "Aujourd’hui", month: "Mois", week: "Semaine", day: "Jour", list: "Liste",
+    noEvents: "Aucun créneau sur cette période",
+    newEvent: "Nouvel événement",
+    editEvent: "Modifier l’événement",
+    save: "💾 Enregistrer",
+    cancel: "Annuler",
+    close: "Fermer",
+    participantsLabel: "Participants (3 maximum)",
+    person: "Personne",
+    nomPlaceholder: "NOM",
+    prenomPlaceholder: "Prénom",
+    addPerson: "➕ Ajouter une personne",
+    remove: "Retirer cette personne",
+    startLabel: "Début",
+    endLabel: "Fin",
+    categoryLabel: "Point TPL",
+    errorNames: "Indiquez le nom et le prénom de chaque personne.",
+    errorStart: "Indiquez la date et l’heure de début.",
+    errorEnd: "La fin doit être après le début.",
+    deleteSlot: "🔒 Supprimer ce créneau (administrateur)"
+  },
+  ru: {
+    navPlanning: "Расписание",
+    navInstructions: "Инструкции",
+    openMenu: "Открыть меню",
+    closeMenu: "Закрыть меню",
+    changeTheme: "Сменить тему",
+    changeLang: "Сменить язык",
+    offlineBanner: "🚫 Нет подключения к интернету — автономный режим",
+    loading: "Загрузка календаря...",
+    loadingOffline: "Автономный режим — локальные данные...",
+    addEvent: "Добавить запись",
+    consent: "Пользуясь этим расписанием, вы соглашаетесь указывать свои фамилию и имя. Другие персональные данные не сохраняются.",
+    consentAccept: "Принимаю",
+    today: "Сегодня", month: "Месяц", week: "Неделя", day: "День", list: "Список",
+    noEvents: "В этот период записей нет",
+    newEvent: "Новая запись",
+    editEvent: "Изменить запись",
+    save: "💾 Сохранить",
+    cancel: "Отмена",
+    close: "Закрыть",
+    participantsLabel: "Участники (не более 3)",
+    person: "Участник",
+    nomPlaceholder: "ФАМИЛИЯ",
+    prenomPlaceholder: "Имя",
+    addPerson: "➕ Добавить участника",
+    remove: "Удалить участника",
+    startLabel: "Начало",
+    endLabel: "Конец",
+    categoryLabel: "Место стенда",
+    errorNames: "Укажите фамилию и имя каждого участника.",
+    errorStart: "Укажите дату и время начала.",
+    errorEnd: "Время окончания должно быть позже начала.",
+    deleteSlot: "🔒 Удалить запись (администратор)"
+  },
+  uk: {
+    navPlanning: "Розклад",
+    navInstructions: "Інструкції",
+    openMenu: "Відкрити меню",
+    closeMenu: "Закрити меню",
+    changeTheme: "Змінити тему",
+    changeLang: "Змінити мову",
+    offlineBanner: "🚫 Немає підключення до інтернету — автономний режим",
+    loading: "Завантаження календаря...",
+    loadingOffline: "Автономний режим — локальні дані...",
+    addEvent: "Додати запис",
+    consent: "Користуючись цим розкладом, ви погоджуєтеся вказувати своє прізвище та ім’я. Інші персональні дані не зберігаються.",
+    consentAccept: "Погоджуюся",
+    today: "Сьогодні", month: "Місяць", week: "Тиждень", day: "День", list: "Список",
+    noEvents: "У цей період записів немає",
+    newEvent: "Новий запис",
+    editEvent: "Змінити запис",
+    save: "💾 Зберегти",
+    cancel: "Скасувати",
+    close: "Закрити",
+    participantsLabel: "Учасники (не більше 3)",
+    person: "Учасник",
+    nomPlaceholder: "ПРІЗВИЩЕ",
+    prenomPlaceholder: "Ім’я",
+    addPerson: "➕ Додати учасника",
+    remove: "Видалити учасника",
+    startLabel: "Початок",
+    endLabel: "Кінець",
+    categoryLabel: "Місце стенда",
+    errorNames: "Вкажіть прізвище та ім’я кожного учасника.",
+    errorStart: "Вкажіть дату й час початку.",
+    errorEnd: "Час закінчення має бути пізніше за початок.",
+    deleteSlot: "🔒 Видалити запис (адміністратор)"
+  },
+  hy: {
+    navPlanning: "Ժամանակացույց",
+    navInstructions: "Հրահանգներ",
+    openMenu: "Բացել ընտրացանկը",
+    closeMenu: "Փակել ընտրացանկը",
+    changeTheme: "Փոխել թեման",
+    changeLang: "Փոխել լեզուն",
+    offlineBanner: "🚫 Ինտերնետ կապ չկա — անցանց ռեժիմ",
+    loading: "Օրացույցը բեռնվում է...",
+    loadingOffline: "Անցանց ռեժիմ — տեղային տվյալներ...",
+    addEvent: "Ավելացնել գրանցում",
+    consent: "Օգտվելով այս ժամանակացույցից՝ դուք համաձայնում եք նշել ձեր ազգանունը և անունը։ Այլ անձնական տվյալներ չեն պահպանվում։",
+    consentAccept: "Համաձայն եմ",
+    today: "Այսօր", month: "Ամիս", week: "Շաբաթ", day: "Օր", list: "Ցուցակ",
+    noEvents: "Այս ժամանակահատվածում գրանցումներ չկան",
+    newEvent: "Նոր գրանցում",
+    editEvent: "Փոփոխել գրանցումը",
+    save: "💾 Պահպանել",
+    cancel: "Չեղարկել",
+    close: "Փակել",
+    participantsLabel: "Մասնակիցներ (առավելագույնը 3)",
+    person: "Մասնակից",
+    nomPlaceholder: "ԱԶԳԱՆՈՒՆ",
+    prenomPlaceholder: "Անուն",
+    addPerson: "➕ Ավելացնել մասնակից",
+    remove: "Հեռացնել մասնակցին",
+    startLabel: "Սկիզբ",
+    endLabel: "Ավարտ",
+    categoryLabel: "Ստենդի վայրը",
+    errorNames: "Նշեք յուրաքանչյուր մասնակցի ազգանունը և անունը։",
+    errorStart: "Նշեք սկզբի ամսաթիվը և ժամը։",
+    errorEnd: "Ավարտը պետք է լինի սկզբից հետո։",
+    deleteSlot: "🔒 Ջնջել գրանցումը (ադմինիստրատոր)"
+  }
+};
+
+/** Texte traduit dans la langue courante (repli : français). */
+function t(key) {
+  return (I18N[currentLang] && I18N[currentLang][key]) || I18N.fr[key] || key;
+}
+
+/** Traduit les éléments marqués data-i18n (texte), data-i18n-title et data-i18n-aria. */
+function appliquerTraductions() {
+  document.documentElement.lang = currentLang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-title]").forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+  const flag = (LANGS[currentLang] || LANGS.fr).flag;
+  if (LANG_TOGGLE) LANG_TOGGLE.textContent = flag;
+  if (SIDE_LANG_TOGGLE) SIDE_LANG_TOGGLE.textContent = flag;
+  updateConsentText();
+}
+
+/** Petit menu de choix de langue sous le bouton drapeau. */
+function ouvrirMenuLangue(button) {
+  fermerMenuLangue();
+  const menu = document.createElement("div");
+  menu.id = "lang-menu";
+  menu.className = "lang-menu";
+  menu.setAttribute("role", "menu");
+  Object.entries(LANGS).forEach(([code, info]) => {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.setAttribute("role", "menuitemradio");
+    item.setAttribute("aria-checked", String(code === currentLang));
+    item.className = "lang-menu-item" + (code === currentLang ? " active" : "");
+    item.textContent = `${info.flag} ${info.label}`;
+    item.addEventListener("click", (e) => {
+      e.stopPropagation();
+      fermerMenuLangue();
+      if (code !== currentLang) changerLangue(code);
+    });
+    menu.appendChild(item);
+  });
+  document.body.appendChild(menu);
+
+  const r = button.getBoundingClientRect();
+  const left = Math.min(r.left, window.innerWidth - menu.offsetWidth - 8);
+  menu.style.top = `${r.bottom + 6}px`;
+  menu.style.left = `${Math.max(8, left)}px`;
+  setTimeout(() => document.addEventListener("click", fermerMenuLangue, { once: true }), 0);
+}
+
+function fermerMenuLangue() {
+  document.getElementById("lang-menu")?.remove();
+}
+
 /* --- Variables DOM générales (assignées après DOMContentLoaded) --- */
 let OFFLINE_BANNER = null;
 let ADD_EVENT_BTN = null;
@@ -162,7 +362,7 @@ let CONSENT_TEXT = null;
 /* --- Calendrier / état --- */
 let isOffline = !navigator.onLine;
 let calendar = null;
-let currentLang = localStorage.getItem("lang") || "fr";
+let currentLang = LANGS[localStorage.getItem("lang")] ? localStorage.getItem("lang") : "fr";
 
 /**************************************************************
  * 🗺️ CONFIG UMAP
@@ -208,34 +408,21 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   // Langue
-  currentLang = localStorage.getItem("lang") || "fr";
-  if (LANG_TOGGLE) LANG_TOGGLE.textContent = currentLang === "fr" ? "🇫🇷" : "🇷🇺";
-  if (CONSENT_TEXT) updateConsentText();
-
-  LANG_TOGGLE?.addEventListener("click", () => {
-    const newLang = currentLang === "fr" ? "ru" : "fr";
-    changerLangue(newLang);
-    if (LANG_TOGGLE) LANG_TOGGLE.textContent = newLang === "fr" ? "🇫🇷" : "🇷🇺";
-    if (SIDE_LANG_TOGGLE) SIDE_LANG_TOGGLE.textContent = LANG_TOGGLE.textContent;
-    updateConsentText();
-    chargerPlanning();
-  });
-
-  SIDE_LANG_TOGGLE?.addEventListener("click", () => {
-    const newLang = currentLang === "fr" ? "ru" : "fr";
-    changerLangue(newLang);
-    if (LANG_TOGGLE) LANG_TOGGLE.textContent = newLang === "fr" ? "🇫🇷" : "🇷🇺";
-    if (SIDE_LANG_TOGGLE) SIDE_LANG_TOGGLE.textContent = LANG_TOGGLE.textContent;
-    updateConsentText();
-    chargerPlanning();
-  });
+  appliquerTraductions();
+  [LANG_TOGGLE, SIDE_LANG_TOGGLE].forEach(btn => btn?.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (document.getElementById("lang-menu")) return fermerMenuLangue();
+    ouvrirMenuLangue(btn);
+  }));
 
   // Menu latéral
   MENU_BTN?.addEventListener("click", openMenu);
   OVERLAY?.addEventListener("click", closeMenu);
   MENU_CLOSE?.addEventListener("click", closeMenu);
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && document.body.classList.contains("menu-open")) closeMenu();
+    if (e.key !== "Escape") return;
+    fermerMenuLangue();
+    if (document.body.classList.contains("menu-open")) closeMenu();
   });
 
   // Bouton + pour ouvrir la modale
@@ -316,13 +503,11 @@ function appliquerTheme(theme) {
 /**************************************************************
  * Multilingue + consentement
  **************************************************************/
-function traduireTexte(fr, ru) {
-  return currentLang === "ru" ? ru : fr;
-}
-
 function changerLangue(langue) {
   currentLang = langue;
   localStorage.setItem("lang", langue);
+  appliquerTraductions();
+  if (calendar) renderCalendar(JSON.parse(localStorage.getItem("tplEvents") || "[]"));
 
   // 🔔 Notifier les pages ouvertes
   document.dispatchEvent(
@@ -333,12 +518,7 @@ function changerLangue(langue) {
 
 
 function updateConsentText() {
-  if (!CONSENT_TEXT) return;
-  const texts = {
-    fr: "En utilisant ce planning, vous acceptez d’écrire vos noms et prénoms. Aucune autre donnée personnelle n’est enregistrée.",
-    ru: "Используя это расписание, вы соглашаетесь указать свои имя и фамилию. Другие персональные данные не сохраняются."
-  };
-  CONSENT_TEXT.textContent = texts[currentLang] || texts.fr;
+  if (CONSENT_TEXT) CONSENT_TEXT.textContent = t("consent");
 }
 
 /**************************************************************
@@ -358,14 +538,22 @@ window.addEventListener("offline", () => {
 /**************************************************************
  * Charger planning
  **************************************************************/
-async function chargerPlanning() {
+const REFRESH_EVERY_MS = 2 * 60 * 1000; // rafraîchissement automatique : toutes les 2 minutes
+let lastLoad = 0;
+let pendingSaves = 0;   // envois en cours : on ne rafraîchit pas pendant ce temps
+let loading = false;
+
+/**
+ * Charge les événements depuis la Google Sheet.
+ * silent = true : rafraîchissement en arrière-plan (pas de message, le calendrier garde sa vue et sa date).
+ */
+async function chargerPlanning({ silent = false } = {}) {
   if (!document.getElementById("planning")) return; // page sans calendrier
+  if (loading) return;
   const loader = document.getElementById("loader");
-  if (loader) {
+  if (loader && !silent) {
     loader.classList.remove("hidden");
-    loader.textContent = isOffline
-      ? traduireTexte("Mode hors ligne — données locales...", "Автономный режим — локальные данные...")
-      : traduireTexte("Chargement du calendrier...", "Загрузка календаря...");
+    loader.textContent = isOffline ? t("loadingOffline") : t("loading");
   }
 
   let events = [];
@@ -375,70 +563,131 @@ async function chargerPlanning() {
     return renderCalendar(events);
   }
 
+  loading = true;
   try {
     const res = await fetch(PROXY_URL, { method: "GET", mode: "cors" });
     const text = await res.text();
     events = JSON.parse(text);
+    if (!Array.isArray(events)) throw new Error("Réponse inattendue : " + text.slice(0, 200));
     localStorage.setItem("tplEvents", JSON.stringify(events));
+    lastLoad = Date.now();
   } catch (err) {
     console.warn("⚠️ Erreur de chargement, mode local :", err);
     events = JSON.parse(localStorage.getItem("tplEvents") || "[]");
+  } finally {
+    loading = false;
   }
 
   loader && loader.classList.add("hidden");
+  // Pendant qu'une fenêtre est ouverte ou qu'un envoi est en cours, on garde l'affichage actuel
+  if (silent && (pendingSaves > 0 || uneFenetreEstOuverte())) return;
   renderCalendar(events);
 }
+
+function uneFenetreEstOuverte() {
+  return !!document.querySelector(".modal:not(.hidden)");
+}
+
+/** Rafraîchit le planning si la page est visible et en ligne. */
+function rafraichirPlanning() {
+  if (document.hidden || isOffline || !calendar) return;
+  if (pendingSaves > 0 || uneFenetreEstOuverte()) return;
+  chargerPlanning({ silent: true });
+}
+
+setInterval(rafraichirPlanning, REFRESH_EVERY_MS);
+// En revenant sur l'onglet / l'appli après plus de 30 s : rafraîchissement immédiat
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && Date.now() - lastLoad > 30 * 1000) rafraichirPlanning();
+});
 
 /**************************************************************
  * Calendrier
  **************************************************************/
+const isMobile = () => window.innerWidth <= 900;
+
+function toCalendarEvent(e) {
+  const color = getCategoryColor(e.category);
+  return {
+    id: e.id,
+    title: e.title,
+    start: e.start,
+    end: e.end,
+    backgroundColor: color,
+    borderColor: color,
+    extendedProps: { category: e.category }
+  };
+}
+
 function renderCalendar(events) {
   const calendarEl = document.getElementById("planning");
   if (!calendarEl) return;
 
-  if (calendar) calendar.destroy();
+  // Rafraîchissement : on garde la vue et la date affichées
+  let view = null;
+  let date = null;
+  if (calendar) {
+    view = calendar.view.type;
+    date = calendar.getDate();
+    calendar.destroy();
+  }
 
-  const isMobile = window.innerWidth <= 900;
+  const mobile = isMobile();
+  // Ancienne vue « semaine » sur mobile → vue liste, plus lisible
+  if (mobile && view && !["listWeek", "timeGridDay"].includes(view)) view = null;
+  if (!mobile && view && view.startsWith("list")) view = null;
 
   calendar = new FullCalendar.Calendar(calendarEl, {
-    locale: currentLang,
+    locale: (LANGS[currentLang] || LANGS.fr).fc,
     firstDay: 1,
     nowIndicator: true,
-    initialView: isMobile ? "timeGridWeek" : "dayGridMonth",
-    headerToolbar: isMobile
-      ? { left: "prev,next", center: "title", right: "" }
+    initialView: view || (mobile ? "listWeek" : "dayGridMonth"),
+    initialDate: date || undefined,
+    headerToolbar: mobile
+      ? { left: "prev,next today", center: "title", right: "listWeek,timeGridDay" }
       : { left: "prev,next today", center: "title", right: "dayGridMonth,timeGridWeek,timeGridDay" },
-    buttonText: {
-      today: traduireTexte("Aujourd’hui", "Сегодня"),
-      month: traduireTexte("Mois", "Месяц"),
-      week: traduireTexte("Semaine", "Неделя"),
-      day: traduireTexte("Jour", "День"),
-      list: traduireTexte("Liste", "Список")
-    },
+    buttonText: { today: t("today"), month: t("month"), week: t("week"), day: t("day"), list: t("list") },
+    noEventsText: t("noEvents"),
     slotMinTime: "08:00:00",
     slotMaxTime: "18:00:00",
     allDaySlot: false,
     selectable: true,
-    editable: true,
+    selectLongPressDelay: 600,
+    // 🔒 Pas de glisser-déposer : un événement ne peut plus être déplacé par accident.
+    // Pour changer l'heure ou le jour, on ouvre l'événement et on modifie Début / Fin.
+    editable: false,
     height: "auto",
-    events: events.map(e => ({
-      id: e.id,
-      title: e.title,
-      start: e.start,
-      end: e.end,
-      // on ajoute la propriété category également au niveau racine (pour robustesse)
-      category: e.category,
-      backgroundColor: getCategoryColor(e.category),
-      extendedProps: { category: e.category }
-    })),
+    events: events.filter(e => e && e.title).map(toCalendarEvent),
+    // En vue liste : afficher aussi le point TPL sous les noms
+    eventContent: (arg) => {
+      if (!arg.view.type.startsWith("list")) return true;
+      const wrap = document.createElement("div");
+      const names = document.createElement("div");
+      names.className = "list-event-names";
+      names.textContent = arg.event.title;
+      wrap.appendChild(names);
+      if (arg.event.extendedProps.category) {
+        const place = document.createElement("div");
+        place.className = "list-event-place";
+        place.textContent = "📍 " + arg.event.extendedProps.category;
+        wrap.appendChild(place);
+      }
+      return { domNodes: [wrap] };
+    },
     select: (info) => openEventModal(null, info),
-    eventClick: (info) => openEventModal(info.event),
-    eventDrop: (info) => saveEvent(eventToData(info.event)),
-    eventResize: (info) => saveEvent(eventToData(info.event))
+    eventClick: (info) => openEventModal(info.event)
   });
 
   calendar.render();
 }
+
+// Passage téléphone ↔ ordinateur (rotation, redimensionnement) : on adapte la vue
+let lastMobile = isMobile();
+window.addEventListener("resize", () => {
+  if (isMobile() === lastMobile || !calendar) return;
+  lastMobile = isMobile();
+  renderCalendar(JSON.parse(localStorage.getItem("tplEvents") || "[]"));
+});
 
 /**************************************************************
  * Couleurs catégories
@@ -452,18 +701,6 @@ function getCategoryColor(category) {
 /**************************************************************
  * Sauvegarde locale + serveur
  **************************************************************/
-function eventToData(event) {
-  // event peut être un objet FullCalendar EventApi
-  return {
-    id: event.id,
-    title: event.title,
-    start: event.startStr,
-    end: event.endStr,
-    // On vérifie extendedProps puis une propriété category possible
-    category: event.extendedProps?.category || event.category || "Autre"
-  };
-}
-
 async function saveEvent(event) {
   let saved = JSON.parse(localStorage.getItem("tplEvents") || "[]");
   const i = saved.findIndex((e) => e.id === event.id);
@@ -472,6 +709,7 @@ async function saveEvent(event) {
   localStorage.setItem("tplEvents", JSON.stringify(saved));
 
   if (!isOffline) {
+    pendingSaves++;
     try {
       await fetch(PROXY_URL, {
         method: "POST",
@@ -480,8 +718,17 @@ async function saveEvent(event) {
       });
     } catch (err) {
       console.warn("⚠️ Erreur réseau, enregistrement local uniquement :", err);
+    } finally {
+      pendingSaves--;
     }
   }
+}
+
+/** Retire un événement du calendrier et de la copie locale (après suppression par l'administrateur). */
+function removeEventLocal(id) {
+  const saved = JSON.parse(localStorage.getItem("tplEvents") || "[]").filter(e => String(e.id) !== String(id));
+  localStorage.setItem("tplEvents", JSON.stringify(saved));
+  calendar?.getEventById(id)?.remove();
 }
 
 /**************************************************************
@@ -657,53 +904,20 @@ function openEventModal(event = null, info = null) {
     categoryLabel: document.querySelector('label[for="event-category"]')
   };
 
-  const texts = {
-    fr: {
-      newEvent: "Nouvel événement",
-      editEvent: "Modifier l’événement",
-      save: "💾 Enregistrer",
-      cancel: "Annuler",
-      participantsLabel: "Participants (3 maximum)",
-      person: "Personne",
-      nomPlaceholder: "NOM",
-      prenomPlaceholder: "Prénom",
-      addPerson: "➕ Ajouter une personne",
-      remove: "Retirer cette personne",
-      startLabel: "Début",
-      endLabel: "Fin",
-      categoryLabel: "Point TPL",
-      errorNames: "Indiquez le nom et le prénom de chaque personne.",
-      errorStart: "Indiquez la date et l’heure de début.",
-      errorEnd: "La fin doit être après le début."
-    },
-    ru: {
-      newEvent: "Новое событие",
-      editEvent: "Редактировать событие",
-      save: "💾 Сохранить",
-      cancel: "Отмена",
-      participantsLabel: "Участники (не более 3)",
-      person: "Участник",
-      nomPlaceholder: "ФАМИЛИЯ",
-      prenomPlaceholder: "Имя",
-      addPerson: "➕ Добавить участника",
-      remove: "Удалить участника",
-      startLabel: "Начало",
-      endLabel: "Конец",
-      categoryLabel: "Точка стенда",
-      errorNames: "Укажите фамилию и имя каждого участника.",
-      errorStart: "Укажите дату и время начала.",
-      errorEnd: "Конец должен быть позже начала."
-    }
-  };
-
-  const t = texts[currentLang] || texts.fr;
+  const deleteBtn = document.getElementById("delete-event");
+  // Textes de la fenêtre dans la langue courante
+  const t = Object.fromEntries(Object.keys(I18N.fr).map(key => [key, window.t(key)]));
 
   if (labels.participantsLabel) labels.participantsLabel.textContent = t.participantsLabel;
   if (labels.startLabel) labels.startLabel.textContent = t.startLabel;
   if (labels.endLabel) labels.endLabel.textContent = t.endLabel;
   if (labels.categoryLabel) labels.categoryLabel.textContent = t.categoryLabel;
   if (saveBtn) saveBtn.textContent = t.save;
-  if (cancelBtn) cancelBtn.textContent = t.cancel;
+  if (cancelBtn) cancelBtn.textContent = event ? t.close : t.cancel;
+  if (deleteBtn) {
+    deleteBtn.textContent = t.deleteSlot;
+    deleteBtn.classList.toggle("hidden", !event);
+  }
   modalTitle && (modalTitle.textContent = event ? t.editEvent : t.newEvent);
 
   const showError = (text) => {
@@ -719,7 +933,6 @@ function openEventModal(event = null, info = null) {
     startInput.value = info?.startStr?.slice(0, 16) || "";
     endInput.value = info?.endStr?.slice(0, 16) || "";
     categorySelect.value = getPoints()[0]?.name || "";
-    cancelBtn?.classList.remove("hidden");
   } else {
     // Édition : on retrouve les personnes à partir du titre
     renderParticipantRows(parseParticipants(event.title), t);
@@ -734,7 +947,6 @@ function openEventModal(event = null, info = null) {
       categorySelect.appendChild(opt);
     }
     categorySelect.value = category;
-    cancelBtn?.classList.add("hidden");
   }
 
   modal.classList.remove("hidden");
@@ -743,6 +955,19 @@ function openEventModal(event = null, info = null) {
   const closeModal = () => modal.classList.add("hidden");
   modal.onclick = (e) => { if (!modalContent.contains(e.target)) closeModal(); };
   if (cancelBtn) cancelBtn.onclick = closeModal;
+  if (deleteBtn && event) {
+    // Suppression réservée à l'administrateur : fenêtre spéciale + code (voir admin.js)
+    deleteBtn.onclick = () => {
+      closeModal();
+      window.adminSupprimerCreneau?.({
+        id: event.id,
+        title: event.title,
+        start: event.start,
+        end: event.end,
+        category: event.extendedProps?.category || ""
+      });
+    };
+  }
 
   if (saveBtn) {
     saveBtn.onclick = () => {
@@ -766,15 +991,7 @@ function openEventModal(event = null, info = null) {
       }
 
       // Ajouter dans FullCalendar avec extendedProps et couleur
-      calendar?.addEvent({
-        id: newEvent.id,
-        title: newEvent.title,
-        start: newEvent.start,
-        end: newEvent.end,
-        category: newEvent.category,
-        backgroundColor: getCategoryColor(newEvent.category),
-        extendedProps: { category: newEvent.category }
-      });
+      calendar?.addEvent(toCalendarEvent(newEvent));
 
       // Sauvegarde (local + serveur si disponible)
       saveEvent(newEvent);

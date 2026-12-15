@@ -22,36 +22,36 @@
   <nav class="side-menu" id="side-menu" aria-hidden="true">
     <div class="side-menu-header">
       <img src="tpl-logo.png" alt="Logo TPL" class="side-logo" />
-      <button id="menu-close" class="menu-close" aria-label="Close menu">✕</button>
+      <button id="menu-close" class="menu-close" aria-label="Fermer le menu" data-i18n-aria="closeMenu">✕</button>
     </div>
 
     <ul class="side-links">
-      <li><a href="index.html" class="side-link">🗓️ Planning</a></li>
-      <li><a href="instructions.html" class="side-link active">📖 Instructions</a></li>
+      <li><a href="index.html" class="side-link">🗓️ <span data-i18n="navPlanning">Planning</span></a></li>
+      <li><a href="instructions.html" class="side-link active">📖 <span data-i18n="navInstructions">Instructions</span></a></li>
     </ul>
 
     <div class="side-actions">
-      <button id="side-theme-toggle" class="side-action-btn" aria-label="Toggle theme">🌙</button>
-      <button id="side-lang-toggle" class="side-action-btn" aria-label="Toggle language">🇷🇺</button>
+      <button id="side-theme-toggle" class="side-action-btn" aria-label="Changer le thème" data-i18n-aria="changeTheme">🌙</button>
+      <button id="side-lang-toggle" class="side-action-btn" aria-label="Changer la langue" data-i18n-aria="changeLang" aria-haspopup="menu">🇫🇷</button>
     </div>
   </nav>
 
   <!-- HEADER -->
   <header>
     <div class="header-left">
-      <button id="menu-btn" class="menu-btn" aria-label="Open menu">☰</button>
+      <button id="menu-btn" class="menu-btn" aria-label="Ouvrir le menu" data-i18n-aria="openMenu">☰</button>
       <img src="tpl-logo.png" alt="Logo TPL" class="logo" />
       <h1 id="header-title">Planning TPL</h1>
     </div>
 
     <nav class="main-nav">
-      <a href="index.html" class="nav-link">Planning</a>
-      <a href="instructions.html" class="nav-link active">Instructions</a>
+      <a href="index.html" class="nav-link" data-i18n="navPlanning">Planning</a>
+      <a href="instructions.html" class="nav-link active" data-i18n="navInstructions">Instructions</a>
     </nav>
 
     <div class="header-buttons">
-      <button id="theme-toggle" title="Toggle theme">🌙</button>
-      <button id="lang-toggle" title="Toggle language">🇷🇺</button>
+      <button id="theme-toggle" title="Changer de thème" data-i18n-title="changeTheme">🌙</button>
+      <button id="lang-toggle" title="Changer de langue" data-i18n-title="changeLang" aria-haspopup="menu">🇫🇷</button>
     </div>
   </header>
 
@@ -64,23 +64,23 @@
       <h3 id="step1-title">🔹 Étape 1 — Préparation</h3>
       <ul id="step1-items">
         <li>Avant de placer votre créneau, vérifiez sa disponibilité</li>
-        <li>Utilisez le bouton <strong>+</strong> pour ajouter un événement si nécessaire</li>
+        <li>Utilisez le bouton + pour ajouter un événement si nécessaire</li>
         <li>Indiquez le nom et le prénom de chaque personne présente (3 maximum). Le nom s'écrit automatiquement en majuscules. Exemple : DUPONT Jean</li>
-        <li>Vous pouvez modifier votre événement. <strong>Veillez à ne pas modifier les créneaux d'autres compagnons, afin d'éviter les erreurs de planning</strong></li>
-        <li>Vous ne pouvez pas supprimer un événement. Si vous avez fait une erreur, ou si vous souhaitez annuler votre créneau, veuillez contacter le frère Timothé DEVIN</li>
+        <li>Vous pouvez modifier votre événement en cliquant dessus. Veillez à ne pas modifier les créneaux d'autres compagnons, afin d'éviter les erreurs de planning</li>
+        <li>Vous ne pouvez pas supprimer un événement. Si vous avez fait une erreur, ou si vous souhaitez annuler votre créneau, veuillez contacter le frère Gleb VALIVAKHIN</li>
         <li>Lorsque vous récupérez le présentoir, vous pouvez choisir une des affiches disponibles (le thème du mois est en premier). Si vous constatez un problème au niveau des affiches, ou des publications manquantes ou en mauvais état, merci de contacter frère Timothé DEVIN</li>
       </ul>
 
       <h3 id="step2-title">🔹 Étape 2 — Sur place</h3>
       <ul id="step2-items">
-        <li>Veillez à respecter les emplacements indiquées sur la carte ci-dessous pour les différentes sites (Hôtel-Dieu, Préfecture, Tour Bretagne, etc.)</li>
+        <li>Veillez à respecter les emplacements indiqués sur la carte ci-dessous pour les différents sites (Hôtel-Dieu, Préfecture, Tour Bretagne, etc.)</li>
         <li>Restez dans une zone sécurisée et changez régulièrement de position</li>
         <li>En cas de danger (personne agressive, etc.), quittez le lieu si nécessaire. Si besoin, n'hésitez pas à laisser le présentoir sur place</li>
       </ul>
 
       <h3 id="step3-title">🔹 Étape 3 — Après le service</h3>
       <ul id="step3-items">
-        <li>Remontez les remarques importantes (incidents, faits inhabituels) à frère Timothé Devin</li>
+        <li>Remontez les remarques importantes (incidents, faits inhabituels) à frère Timothé DEVIN</li>
         <li>N’hésitez pas à vous inscrire sur d’autres créneaux</li>
       </ul>
 
@@ -164,69 +164,129 @@
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       const translations = {
-        fr: {
-          instructionsTitle: "📋 Instructions TPL",
-          instructionsWelcome: "Bienvenue dans la section Instructions du TPL.",
-          step1Title: "🔹 Étape 1 — Préparation",
-          step1Items: [
+        "fr": {
+          "instructionsTitle": "📋 Instructions TPL",
+          "instructionsWelcome": "Bienvenue dans la section Instructions du TPL.",
+          "step1Title": "🔹 Étape 1 — Préparation",
+          "step1Items": [
             "Avant de placer votre créneau, vérifiez sa disponibilité",
             "Utilisez le bouton + pour ajouter un événement si nécessaire",
             "Indiquez le nom et le prénom de chaque personne présente (3 maximum). Le nom s'écrit automatiquement en majuscules. Exemple : DUPONT Jean",
-            "Vous pouvez modifier votre événement. Veillez à ne pas modifier les créneaux d'autres compagnons, afin d'éviter les erreurs de planning",
-            "Vous ne pouvez pas supprimer un événement. Si vous avez fait une erreur, ou si vous souhaitez annuler votre créneau, veuillez contacter le frère Timothé DEVIN",
+            "Vous pouvez modifier votre événement en cliquant dessus. Veillez à ne pas modifier les créneaux d'autres compagnons, afin d'éviter les erreurs de planning",
+            "Vous ne pouvez pas supprimer un événement. Si vous avez fait une erreur, ou si vous souhaitez annuler votre créneau, veuillez contacter le frère Gleb VALIVAKHIN",
             "Lorsque vous récupérez le présentoir, vous pouvez choisir une des affiches disponibles (le thème du mois est en premier). Si vous constatez un problème au niveau des affiches, ou des publications manquantes ou en mauvais état, merci de contacter frère Timothé DEVIN"
           ],
-          step2Title: "🔹 Étape 2 — Sur place",
-          step2Items: [
-            "Veillez à respecter les emplacements indiquées sur la carte ci-dessous pour les différentes sites (Hôtel-Dieu, Préfecture, Tour Bretagne, etc.)",
+          "step2Title": "🔹 Étape 2 — Sur place",
+          "step2Items": [
+            "Veillez à respecter les emplacements indiqués sur la carte ci-dessous pour les différents sites (Hôtel-Dieu, Préfecture, Tour Bretagne, etc.)",
             "Restez dans une zone sécurisée et changez régulièrement de position",
             "En cas de danger (personne agressive, etc.), quittez le lieu si nécessaire. Si besoin, n'hésitez pas à laisser le présentoir sur place"
           ],
-          step3Title: "🔹 Étape 3 — Après le service",
-          step3Items: [
-            "Remontez les remarques importantes (incidents, faits inhabituels) à frère Timothé Devin",
+          "step3Title": "🔹 Étape 3 — Après le service",
+          "step3Items": [
+            "Remontez les remarques importantes (incidents, faits inhabituels) à frère Timothé DEVIN",
             "N’hésitez pas à vous inscrire sur d’autres créneaux"
           ],
-          mapTitle: "🗺️ Carte des points TPL",
-          mapText: "Voici la carte des différents lieux utilisés pour le projet TPL :",
-          fullscreenMap: "🔎 Ouvrir la carte en plein écran",
-          tipsTitle: "ℹ️ Conseils",
-          tipsText: "Le site fonctionne hors ligne grâce à la PWA. Vous pouvez l’ajouter à l’écran d’accueil de votre téléphone ou tablette. En vous inscrivant sur un créneau, vous acceptez d'écrire votre nom et prénom. Aucune autre donnée n'est conservée.",
-
-          rgpdTitle: "🔒 Protection des données personnelles (RGPD)",
-          rgpdText: "En vous inscrivant sur ce planning, vous fournissez uniquement vos nom et prénom afin de permettre l’organisation des services. Aucune autre donnée personnelle n’est collectée. Les informations que vous saisissez sont stockées de manière sécurisée sur Google Sheets (service conforme au RGPD). Elles ne sont utilisées que pour gérer les inscriptions et ne sont jamais transmises à des tiers. Vous pouvez demander à tout moment la modification ou la suppression de vos informations en contactant l’organisateur du planning."
+          "mapTitle": "🗺️ Carte des points TPL",
+          "mapText": "Voici la carte des différents lieux utilisés pour le projet TPL :",
+          "fullscreenMap": "🔎 Ouvrir la carte en plein écran",
+          "tipsTitle": "ℹ️ Conseils",
+          "tipsText": "Le site fonctionne hors ligne grâce à la PWA. Vous pouvez l’ajouter à l’écran d’accueil de votre téléphone ou tablette. En vous inscrivant sur un créneau, vous acceptez d'écrire votre nom et prénom. Aucune autre donnée n'est conservée.",
+          "rgpdTitle": "🔒 Protection des données personnelles (RGPD)",
+          "rgpdText": "En vous inscrivant sur ce planning, vous fournissez uniquement vos nom et prénom afin de permettre l’organisation des services. Aucune autre donnée personnelle n’est collectée. Les informations que vous saisissez sont stockées de manière sécurisée sur Google Sheets (service conforme au RGPD). Elles ne sont utilisées que pour gérer les inscriptions et ne sont jamais transmises à des tiers. Vous pouvez demander à tout moment la modification ou la suppression de vos informations en contactant l’organisateur du planning."
         },
-        ru: {
-          instructionsTitle: "📋 Инструкции стенд",
-          instructionsWelcome: "Добро пожаловать в раздел инструкций для стенда.",
-          step1Title: "🔹 Шаг 1 — Подготовка",
-          step1Items: [
-            "Перед тем как выбрать время, проверьте его доступность",
-            "При необходимости используйте кнопку +, чтобы добавить событие",
-            "Укажите фамилию и имя каждого участника (не более 3). Фамилия автоматически пишется заглавными буквами. Пример: «ИВАНОВ Иван»",
-            "Вы можете изменить своё событие. Пожалуйста, не изменяйте события других участников, чтобы избежать ошибок в расписании",
-            "Вы не можете удалить событие. Если вы допустили ошибку или хотите отменить своё время, пожалуйста, свяжитесь с братом Тимотэ ДЕВИН",
-            "Когда вы забираете стенд, вы можете выбрать один из доступных плакатов (тема месяца стоит первой). Если вы заметили проблему с плакатами или отсутствие/плохое состояние материалов, пожалуйста, свяжитесь с братом Тимотэ ДЕВИН"
+        "ru": {
+          "instructionsTitle": "📋 Инструкции по служению со стендом",
+          "instructionsWelcome": "Добро пожаловать в раздел инструкций по служению со стендом.",
+          "step1Title": "🔹 Шаг 1 — Подготовка",
+          "step1Items": [
+            "Прежде чем записаться, проверьте, свободно ли выбранное время",
+            "При необходимости нажмите кнопку +, чтобы добавить запись",
+            "Укажите фамилию и имя каждого участника (не более 3). Фамилия автоматически пишется заглавными буквами. Пример: ИВАНОВ Иван",
+            "Вы можете изменить свою запись, нажав на неё. Пожалуйста, не изменяйте записи других участников, чтобы избежать ошибок в расписании",
+            "Вы не можете удалить запись. Если вы ошиблись или хотите отменить свою запись, свяжитесь с братом Глебом ВАЛИВАХИНЫМ",
+            "Когда вы забираете стенд, можно выбрать один из имеющихся плакатов (тема месяца — первая). Если с плакатами что-то не так, если публикаций не хватает или они в плохом состоянии, сообщите об этом брату Тимотэ ДЕВИНУ"
           ],
-          step2Title: "🔹 Шаг 2 — На месте",
-          step2Items: [
-            "Пожалуйста, соблюдайте обозначенные на карте ниже места для различных точек (Отель-Дьё, Префектура, Тур Бретань и т. д.)",
-            "Оставайтесь в безопасной зоне и регулярно меняйте позицию",
-            "В случае опасности (агрессивный человек и т. п.) при необходимости покиньте место. При нужде вы можете оставить стенд на месте"
+          "step2Title": "🔹 Шаг 2 — На месте",
+          "step2Items": [
+            "Соблюдайте места, обозначенные на карте ниже для разных точек (Отель-Дьё, Префектура, Тур-де-Бретань и т. д.)",
+            "Оставайтесь в безопасном месте и время от времени меняйте позицию",
+            "В случае опасности (агрессивный человек и т. п.) при необходимости уйдите. Если нужно, стенд можно оставить на месте"
           ],
-          step3Title: "🔹 Шаг 3 — После служения",
-          step3Items: [
-            "Передайте брату Тимотэ ДЕВИН важные замечания (инциденты, необычные события)",
-            "Не стесняйтесь записываться на другое время"
+          "step3Title": "🔹 Шаг 3 — После служения",
+          "step3Items": [
+            "Сообщайте брату Тимотэ ДЕВИНУ о важных происшествиях (инциденты, необычные ситуации)",
+            "Не стесняйтесь записываться и на другое время"
           ],
-          mapTitle: "🗺️ Карта точек стенда",
-          mapText: "Ниже представлена карта различных мест, используемых для служения со стендом :",
-          fullscreenMap: "🔎 Открыть карту на весь экран",
-          tipsTitle: "ℹ️ Советы",
-          tipsText: "Сайт работает офлайн благодаря PWA. Вы можете добавить его на главный экран вашего телефона или планшета. Записываясь на служение, вы соглашаетесь указать свои имя и фамилию. Другие данные не сохраняются.",
-
-          rgpdTitle: "🔒 Защита персональных данных (RGPD)",
-          rgpdText: "Записываясь в этом расписании, вы указываете только ваше имя и фамилию, чтобы обеспечить организацию служений. Другие персональные данные не собираются. Введённая вами информация хранится в защищённом виде в Google Sheets (сервис соответствует требованиям GDPR). Эти данные используются исключительно для управления записями и никогда не передаются третьим лицам. Вы можете в любое время запросить изменение или удаление ваших данных, связавшись с организатором расписания."
+          "mapTitle": "🗺️ Карта мест для стенда",
+          "mapText": "Ниже — карта мест, где проходит служение со стендом:",
+          "fullscreenMap": "🔎 Открыть карту на весь экран",
+          "tipsTitle": "ℹ️ Советы",
+          "tipsText": "Сайт работает и без интернета (PWA). Его можно добавить на главный экран телефона или планшета. Записываясь, вы соглашаетесь указать свои фамилию и имя. Другие данные не сохраняются.",
+          "rgpdTitle": "🔒 Защита персональных данных (GDPR)",
+          "rgpdText": "Записываясь в это расписание, вы указываете только свои фамилию и имя, чтобы можно было организовать служение. Другие персональные данные не собираются. Введённая вами информация надёжно хранится в Google Sheets (сервис соответствует требованиям GDPR). Она используется только для управления записями и никогда не передаётся третьим лицам. Вы в любое время можете попросить изменить или удалить свои данные, обратившись к организатору расписания."
+        },
+        "uk": {
+          "instructionsTitle": "📋 Інструкції щодо служіння зі стендом",
+          "instructionsWelcome": "Ласкаво просимо до розділу інструкцій щодо служіння зі стендом.",
+          "step1Title": "🔹 Крок 1 — Підготовка",
+          "step1Items": [
+            "Перш ніж записатися, перевірте, чи вільний обраний час",
+            "За потреби натисніть кнопку +, щоб додати запис",
+            "Вкажіть прізвище та ім’я кожного учасника (не більше 3). Прізвище автоматично пишеться великими літерами. Приклад: ШЕВЧЕНКО Іван",
+            "Ви можете змінити свій запис, натиснувши на нього. Будь ласка, не змінюйте записи інших учасників, щоб уникнути помилок у розкладі",
+            "Ви не можете видалити запис. Якщо ви помилилися або хочете скасувати свій запис, зв’яжіться з братом Глібом ВАЛІВАХІНИМ",
+            "Коли ви забираєте стенд, можна вибрати один із наявних плакатів (тема місяця — перша). Якщо з плакатами щось не так, якщо публікацій бракує або вони в поганому стані, повідомте про це брата Тимоте ДЕВІНА"
+          ],
+          "step2Title": "🔹 Крок 2 — На місці",
+          "step2Items": [
+            "Дотримуйтеся місць, позначених на карті нижче для різних точок (Отель-Дьє, Префектура, Тур-де-Бретань тощо)",
+            "Залишайтеся в безпечному місці та час від часу змінюйте позицію",
+            "У разі небезпеки (агресивна людина тощо) за потреби залиште місце. Якщо потрібно, стенд можна залишити на місці"
+          ],
+          "step3Title": "🔹 Крок 3 — Після служіння",
+          "step3Items": [
+            "Повідомляйте брата Тимоте ДЕВІНА про важливі події (інциденти, незвичні ситуації)",
+            "Не соромтеся записуватися й на інший час"
+          ],
+          "mapTitle": "🗺️ Карта місць для стенда",
+          "mapText": "Нижче — карта місць, де проходить служіння зі стендом:",
+          "fullscreenMap": "🔎 Відкрити карту на весь екран",
+          "tipsTitle": "ℹ️ Поради",
+          "tipsText": "Сайт працює й без інтернету (PWA). Його можна додати на головний екран телефона чи планшета. Записуючись, ви погоджуєтеся вказати своє прізвище та ім’я. Інші дані не зберігаються.",
+          "rgpdTitle": "🔒 Захист персональних даних (GDPR)",
+          "rgpdText": "Записуючись у цей розклад, ви вказуєте лише своє прізвище та ім’я, щоб можна було організувати служіння. Інші персональні дані не збираються. Введена вами інформація надійно зберігається в Google Sheets (сервіс відповідає вимогам GDPR). Вона використовується лише для керування записами й ніколи не передається третім особам. Ви будь-коли можете попросити змінити або видалити свої дані, звернувшись до організатора розкладу."
+        },
+        "hy": {
+          "instructionsTitle": "📋 Ստենդով ծառայության հրահանգներ",
+          "instructionsWelcome": "Բարի գալուստ ստենդով ծառայության հրահանգների բաժին։",
+          "step1Title": "🔹 Քայլ 1 — Նախապատրաստում",
+          "step1Items": [
+            "Գրանցվելուց առաջ ստուգեք՝ արդյոք ընտրված ժամը ազատ է",
+            "Անհրաժեշտության դեպքում սեղմեք + կոճակը՝ գրանցում ավելացնելու համար",
+            "Նշեք յուրաքանչյուր մասնակցի ազգանունը և անունը (առավելագույնը 3)։ Ազգանունն ավտոմատ կերպով գրվում է մեծատառերով։ Օրինակ՝ ՊԵՏՐՈՍՅԱՆ Արամ",
+            "Դուք կարող եք փոփոխել ձեր գրանցումը՝ սեղմելով դրա վրա։ Խնդրում ենք չփոփոխել այլ մասնակիցների գրանցումները, որպեսզի ժամանակացույցում սխալներ չլինեն",
+            "Դուք չեք կարող ջնջել գրանցումը։ Եթե սխալվել եք կամ ցանկանում եք չեղարկել ձեր գրանցումը, դիմեք եղբայր Գլեբ ՎԱԼԻՎԱԽԻՆԻՆ",
+            "Ստենդը վերցնելիս կարող եք ընտրել առկա պաստառներից մեկը (ամսվա թեման առաջինն է)։ Եթե պաստառների հետ խնդիր կա, կամ հրատարակությունները պակասում են կամ վատ վիճակում են, տեղեկացրեք եղբայր Տիմոտե ԴԵՎԻՆԻՆ"
+          ],
+          "step2Title": "🔹 Քայլ 2 — Տեղում",
+          "step2Items": [
+            "Պահպանեք ստորև քարտեզում նշված տեղերը տարբեր կետերի համար (Hôtel-Dieu, Préfecture, Tour de Bretagne և այլն)",
+            "Մնացեք անվտանգ վայրում և ժամանակ առ ժամանակ փոխեք դիրքը",
+            "Վտանգի դեպքում (ագրեսիվ մարդ և այլն) անհրաժեշտության դեպքում հեռացեք։ Եթե պետք է, ստենդը կարող եք թողնել տեղում"
+          ],
+          "step3Title": "🔹 Քայլ 3 — Ծառայությունից հետո",
+          "step3Items": [
+            "Կարևոր դեպքերի մասին (միջադեպեր, անսովոր իրավիճակներ) տեղեկացրեք եղբայր Տիմոտե ԴԵՎԻՆԻՆ",
+            "Մի՛ հապաղեք գրանցվել նաև այլ ժամերի համար"
+          ],
+          "mapTitle": "🗺️ Ստենդի վայրերի քարտեզ",
+          "mapText": "Ստորև ներկայացված է ստենդով ծառայության վայրերի քարտեզը՝",
+          "fullscreenMap": "🔎 Բացել քարտեզը ամբողջ էկրանով",
+          "tipsTitle": "ℹ️ Խորհուրդներ",
+          "tipsText": "Կայքն աշխատում է նաև առանց ինտերնետի (PWA)։ Կարող եք այն ավելացնել ձեր հեռախոսի կամ պլանշետի գլխավոր էկրանին։ Գրանցվելով՝ դուք համաձայնում եք նշել ձեր ազգանունը և անունը։ Այլ տվյալներ չեն պահպանվում։",
+          "rgpdTitle": "🔒 Անձնական տվյալների պաշտպանություն (GDPR)",
+          "rgpdText": "Գրանցվելով այս ժամանակացույցում՝ դուք տրամադրում եք միայն ձեր ազգանունը և անունը՝ ծառայությունը կազմակերպելու համար։ Այլ անձնական տվյալներ չեն հավաքվում։ Ձեր մուտքագրած տեղեկություններն ապահով պահվում են Google Sheets-ում (ծառայությունը համապատասխանում է GDPR-ի պահանջներին)։ Դրանք օգտագործվում են միայն գրանցումները կառավարելու համար և երբեք չեն փոխանցվում երրորդ անձանց։ Ցանկացած պահի կարող եք խնդրել փոփոխել կամ ջնջել ձեր տվյալները՝ դիմելով ժամանակացույցի կազմակերպչին։"
         }
       };
 
@@ -265,12 +325,6 @@
             listEl.appendChild(li);
           });
         });
-
-        // Boutons langue
-        const langBtn = document.getElementById("lang-toggle");
-        const sideLangBtn = document.getElementById("side-lang-toggle");
-        if (langBtn) langBtn.textContent = lang === "fr" ? "🇫🇷" : "🇷🇺";
-        if (sideLangBtn) sideLangBtn.textContent = lang === "fr" ? "🇫🇷" : "🇷🇺";
 
         document.documentElement.lang = lang;
       }

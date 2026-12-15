@@ -1,8 +1,8 @@
 // admin.js — Fonctions réservées, protégées par un code :
 //   • page Instructions : gestion des points TPL
-//   • page Planning     : modification / suppression de l'image
+//   • page Planning     : modification / suppression de l'image, suppression d'un créneau
 // Le code est vérifié par le Google Apps Script : il n'est jamais écrit dans ce fichier.
-// Dépend de script.js (PROXY_URL, getPoints, setPoints, storeImageState, getCachedImageState).
+// Dépend de script.js (PROXY_URL, getPoints, setPoints, storeImageState, getCachedImageState, removeEventLocal).
 
 (() => {
   const CODE_KEY = "tplAdminCode"; // gardé seulement le temps de l'onglet (sessionStorage)
@@ -304,6 +304,84 @@
   }
 
   /* ------------------------------------------------------------
+     🗑️ Suppression d'un créneau (page Planning)
+     ------------------------------------------------------------ */
+  let slotToDelete = null;
+
+  function formatSlotDate(start, end) {
+    if (!start) return "";
+    const day = start.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    const time = (d) => d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    return end ? `${day}, ${time(start)} – ${time(end)}` : `${day}, ${time(start)}`;
+  }
+
+  function openDeletePanel(slot) {
+    slotToDelete = slot;
+    $("delete-slot-names").textContent = slot.title || "";
+    $("delete-slot-date").textContent = formatSlotDate(slot.start, slot.end);
+    $("delete-slot-place").textContent = slot.category ? "📍 " + slot.category : "";
+    showMessage($("delete-slot-message"), "");
+    $("delete-slot-confirm").disabled = false;
+    $("delete-slot-panel").classList.remove("hidden");
+  }
+
+  function closeDeletePanel() {
+    $("delete-slot-panel").classList.add("hidden");
+    slotToDelete = null;
+  }
+
+  async function confirmDeleteSlot() {
+    if (!slotToDelete) return;
+    const msg = $("delete-slot-message");
+    const slot = slotToDelete;
+    let ok = false;
+
+    await withBusy($("delete-slot-confirm"), async () => {
+      try {
+        if (!navigator.onLine) throw new Error("Vous êtes hors ligne.");
+        // Le script Google supprime la ligne quand le titre est vide ET que le code est bon
+        const res = await fetch(PROXY_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            mode: "patch",
+            code: sessionStorage.getItem(CODE_KEY) || "",
+            data: [{ id: slot.id, title: "" }]
+          })
+        });
+        const text = await res.text();
+        let data;
+        try { data = JSON.parse(text); } catch (e) {
+          throw new Error("Réponse inattendue du serveur (HTTP " + res.status + ").");
+        }
+        if (!data || data.status !== "success") {
+          throw new Error((data && data.message ? data.message : "Erreur inconnue").replace(/^Error:\s*/, ""));
+        }
+        // Le script répond « N événement(s) traité(s) » : 0 = rien supprimé
+        if (parseInt(data.message, 10) === 0) {
+          throw new Error("Ce créneau n'a pas été trouvé dans la Google Sheet (déjà supprimé ?) ou le code n'est plus valable.");
+        }
+        removeEventLocal(slot.id);
+        ok = true;
+      } catch (err) {
+        showMessage(msg, err.message, true);
+      }
+    });
+
+    if (ok) {
+      showMessage(msg, "🗑️ Créneau supprimé.");
+      $("delete-slot-confirm").disabled = true;
+      setTimeout(closeDeletePanel, 1200);
+    }
+  }
+
+  // Appelé par la fenêtre d'un événement (script.js) : demande le code puis ouvre la fenêtre de suppression
+  window.adminSupprimerCreneau = (slot) => {
+    if (!$("delete-slot-panel") || !slot || !slot.id) return;
+    openCodeModal(() => openDeletePanel(slot));
+  };
+
+  /* ------------------------------------------------------------
      🚀 Branchements
      ------------------------------------------------------------ */
   document.addEventListener("DOMContentLoaded", () => {
@@ -337,8 +415,15 @@
       $("image-reset").addEventListener("click", resetImage);
     }
 
+    // Page Planning : suppression d'un créneau
+    if ($("delete-slot-panel")) {
+      $("delete-slot-confirm").addEventListener("click", confirmDeleteSlot);
+      $("delete-slot-cancel").addEventListener("click", closeDeletePanel);
+      $("delete-slot-logout").addEventListener("click", () => { sessionStorage.removeItem(CODE_KEY); closeDeletePanel(); });
+    }
+
     // Fermer en cliquant à côté
-    ["admin-code-modal", "admin-panel", "image-panel"].forEach(id => {
+    ["admin-code-modal", "admin-panel", "image-panel", "delete-slot-panel"].forEach(id => {
       $(id)?.addEventListener("click", (e) => { if (e.target.id === id) $(id).classList.add("hidden"); });
     });
   });
