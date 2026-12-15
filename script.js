@@ -150,11 +150,25 @@ function renderPointsUI() {
  * 🌍 LANGUES — français, russe, ukrainien, arménien
  **************************************************************/
 const LANGS = {
-  fr: { flag: "🇫🇷", label: "Français",   fc: "fr" },
-  ru: { flag: "🇷🇺", label: "Русский",    fc: "ru" },
-  uk: { flag: "🇺🇦", label: "Українська", fc: "uk" },
-  hy: { flag: "🇦🇲", label: "Հայերեն",    fc: "hy-am" }
+  fr: { label: "Français",   fc: "fr",    stripes: ["#0055A4", "#FFFFFF", "#EF4135"], vertical: true },
+  ru: { label: "Русский",    fc: "ru",    stripes: ["#FFFFFF", "#0039A6", "#D52B1E"] },
+  uk: { label: "Українська", fc: "uk",    stripes: ["#0057B7", "#FFD700"] },
+  hy: { label: "Հայերեն",    fc: "hy-am", stripes: ["#D90012", "#0033A0", "#F2A800"] }
 };
+
+/**
+ * Petit drapeau dessiné en SVG (les drapeaux emoji ne s'affichent pas sous Windows :
+ * on y voyait « FR », « RU »…).
+ */
+function flagSvg(code) {
+  const info = LANGS[code] || LANGS.fr;
+  const n = info.stripes.length;
+  const w = 30, h = 20;
+  const rects = info.stripes.map((color, i) => info.vertical
+    ? `<rect x="${(w / n) * i}" y="0" width="${w / n + 0.5}" height="${h}" fill="${color}"/>`
+    : `<rect x="0" y="${(h / n) * i}" width="${w}" height="${h / n + 0.5}" fill="${color}"/>`).join("");
+  return `<svg class="flag" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${rects}</svg>`;
+}
 
 const I18N = {
   fr: {
@@ -306,9 +320,9 @@ function appliquerTraductions() {
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
   document.querySelectorAll("[data-i18n-title]").forEach(el => { el.title = t(el.dataset.i18nTitle); });
   document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
-  const flag = (LANGS[currentLang] || LANGS.fr).flag;
-  if (LANG_TOGGLE) LANG_TOGGLE.textContent = flag;
-  if (SIDE_LANG_TOGGLE) SIDE_LANG_TOGGLE.textContent = flag;
+  const flag = flagSvg(currentLang);
+  if (LANG_TOGGLE) LANG_TOGGLE.innerHTML = flag;
+  if (SIDE_LANG_TOGGLE) SIDE_LANG_TOGGLE.innerHTML = flag;
   updateConsentText();
 }
 
@@ -325,7 +339,8 @@ function ouvrirMenuLangue(button) {
     item.setAttribute("role", "menuitemradio");
     item.setAttribute("aria-checked", String(code === currentLang));
     item.className = "lang-menu-item" + (code === currentLang ? " active" : "");
-    item.textContent = `${info.flag} ${info.label}`;
+    item.innerHTML = flagSvg(code);
+    item.append(" " + info.label);
     item.addEventListener("click", (e) => {
       e.stopPropagation();
       fermerMenuLangue();

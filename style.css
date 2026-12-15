@@ -807,3 +807,16 @@ body.dark #planning {
   --fc-list-event-hover-bg-color: #353a42;
   --fc-border-color: #444;
 }
+
+/* Drapeaux des langues (SVG, visibles sur tous les systèmes) */
+.flag {
+  width: 28px;
+  height: auto;
+  border-radius: 3px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
+  vertical-align: middle;
+  display: inline-block;
+}
+.lang-menu-item { display: flex; align-items: center; gap: 10px; }
+.lang-menu-item .flag { width: 24px; }
+#lang-toggle, #side-lang-toggle { display: inline-flex; align-items: center; justify-content: center; }
