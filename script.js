@@ -541,6 +541,7 @@ window.addEventListener("offline", () => {
 const REFRESH_EVERY_MS = 2 * 60 * 1000; // rafraîchissement automatique : toutes les 2 minutes
 let lastLoad = 0;
 let pendingSaves = 0;   // envois en cours : on ne rafraîchit pas pendant ce temps
+let saveCount = 0;      // nombre total d'envois lancés (pour ignorer une lecture devenue périmée)
 let loading = false;
 
 /**
@@ -564,11 +565,17 @@ async function chargerPlanning({ silent = false } = {}) {
   }
 
   loading = true;
+  const savesBefore = saveCount;
   try {
     const res = await fetch(PROXY_URL, { method: "GET", mode: "cors" });
     const text = await res.text();
     events = JSON.parse(text);
     if (!Array.isArray(events)) throw new Error("Réponse inattendue : " + text.slice(0, 200));
+    // Un enregistrement a eu lieu pendant la lecture : ces données sont peut-être d'avant, on les ignore
+    if (saveCount !== savesBefore) {
+      loader && loader.classList.add("hidden");
+      return;
+    }
     localStorage.setItem("tplEvents", JSON.stringify(events));
     lastLoad = Date.now();
   } catch (err) {
@@ -710,6 +717,7 @@ async function saveEvent(event) {
 
   if (!isOffline) {
     pendingSaves++;
+    saveCount++;
     try {
       await fetch(PROXY_URL, {
         method: "POST",
