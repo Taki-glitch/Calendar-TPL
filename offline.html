@@ -90,6 +90,20 @@
     // 🌙 Adapte automatiquement au thème enregistré
     const theme = localStorage.getItem("theme");
     if (theme === "dark") document.body.classList.add("dark");
+
+    // 🌍 Langue choisie sur le site
+    const texts = {
+      ru: ["Автономный режим", "Сейчас нет подключения к интернету.<br>Некоторые функции недоступны.", "🔄 Обновить страницу"],
+      uk: ["Автономний режим", "Зараз немає підключення до інтернету.<br>Деякі функції недоступні.", "🔄 Оновити сторінку"],
+      hy: ["Անցանց ռեժիմ", "Ներկայումս ինտերնետ կապ չկա։<br>Որոշ գործառույթներ հասանելի չեն։", "🔄 Վերաբեռնել էջը"]
+    };
+    const lang = localStorage.getItem("lang");
+    if (texts[lang]) {
+      document.documentElement.lang = lang;
+      document.querySelector("h1").textContent = texts[lang][0];
+      document.querySelector("p").innerHTML = texts[lang][1];
+      document.querySelector("button").textContent = texts[lang][2];
+    }
   </script>
 </body>
 </html>
