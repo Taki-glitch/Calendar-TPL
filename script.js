@@ -147,14 +147,122 @@ function renderPointsUI() {
 }
 
 /**************************************************************
- * 🌍 LANGUES — français, russe, ukrainien, arménien
+ * 🌍 LANGUES — français, russe, ukrainien, arménien, géorgien, ouzbek, kurde
  **************************************************************/
+
+/** Soleil du drapeau kurde (21 rayons). */
+function soleilKurde(cx, cy, r1, r2, n) {
+  const pts = [];
+  for (let i = 0; i < n * 2; i++) {
+    const r = i % 2 === 0 ? r1 : r2;
+    const a = (Math.PI * i) / n - Math.PI / 2;
+    pts.push(`${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`);
+  }
+  return `<polygon points="${pts.join(" ")}" fill="#FEBD11"/><circle cx="${cx}" cy="${cy}" r="${(r2 * 0.95).toFixed(2)}" fill="#FEBD11"/>`;
+}
+
+/** Petite croix pleine (drapeau géorgien). */
+function petiteCroix(cx, cy) {
+  return `<rect x="${cx - 0.6}" y="${cy - 1.6}" width="1.2" height="3.2" fill="#FF0000"/>` +
+         `<rect x="${cx - 1.6}" y="${cy - 0.6}" width="3.2" height="1.2" fill="#FF0000"/>`;
+}
+
+/*
+ * Pour FullCalendar, ouzbek et kurde sont décrits ici (pas de fichier à charger) :
+ * le fichier « ku » de FullCalendar est en sorani (alphabet arabe, de droite à gauche),
+ * alors qu'on utilise ici le kurmandji (alphabet latin).
+ */
 const LANGS = {
   fr: { label: "Français",   fc: "fr",    stripes: ["#0055A4", "#FFFFFF", "#EF4135"], vertical: true },
   ru: { label: "Русский",    fc: "ru",    stripes: ["#FFFFFF", "#0039A6", "#D52B1E"] },
   uk: { label: "Українська", fc: "uk",    stripes: ["#0057B7", "#FFD700"] },
-  hy: { label: "Հայերեն",    fc: "hy-am", stripes: ["#D90012", "#0033A0", "#F2A800"] }
+  hy: { label: "Հայերեն",    fc: "hy-am", stripes: ["#D90012", "#0033A0", "#F2A800"] },
+  ka: {
+    label: "ქართული",
+    months: ["იანვარი", "თებერვალი", "მარტი", "აპრილი", "მაისი", "ივნისი", "ივლისი", "აგვისტო", "სექტემბერი", "ოქტომბერი", "ნოემბერი", "დეკემბერი"],
+    days: ["კვირა", "ორშაბათი", "სამშაბათი", "ოთხშაბათი", "ხუთშაბათი", "პარასკევი", "შაბათი"],
+    shortDays: ["კვი", "ორშ", "სამ", "ოთხ", "ხუთ", "პარ", "შაბ"],
+    fc: { code: "ka", week: { dow: 1, doy: 7 }, allDayText: "მთელი დღე",
+          moreLinkText: (n) => "+ კიდევ " + n, noEventsText: "ჩანაწერები არ არის" },
+    draw: `<rect width="30" height="20" fill="#FFFFFF"/>` +
+          `<rect x="13" y="0" width="4" height="20" fill="#FF0000"/><rect x="0" y="8" width="30" height="4" fill="#FF0000"/>` +
+          petiteCroix(6.5, 4) + petiteCroix(23.5, 4) + petiteCroix(6.5, 16) + petiteCroix(23.5, 16)
+  },
+  uz: {
+    label: "Oʻzbekcha",
+    months: ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"],
+    days: ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"],
+    shortDays: ["Yak", "Dush", "Sesh", "Chor", "Pay", "Jum", "Shan"],
+    fc: { code: "uz", week: { dow: 1, doy: 4 }, allDayText: "Kun boʻyi",
+          moreLinkText: (n) => "+ yana " + n, noEventsText: "Yozuvlar yoʻq" },
+    draw: `<rect width="30" height="20" fill="#FFFFFF"/>` +
+          `<rect x="0" y="0" width="30" height="6.4" fill="#0099B5"/>` +
+          `<rect x="0" y="6.4" width="30" height="0.6" fill="#CE1126"/>` +
+          `<rect x="0" y="13" width="30" height="0.6" fill="#CE1126"/>` +
+          `<rect x="0" y="13.6" width="30" height="6.4" fill="#1EB53A"/>` +
+          `<circle cx="4.6" cy="3.2" r="2.2" fill="#FFFFFF"/><circle cx="5.4" cy="3.2" r="1.85" fill="#0099B5"/>` +
+          `<circle cx="8.6" cy="2.2" r="0.45" fill="#FFFFFF"/><circle cx="10.2" cy="2.2" r="0.45" fill="#FFFFFF"/><circle cx="11.8" cy="2.2" r="0.45" fill="#FFFFFF"/>` +
+          `<circle cx="8.6" cy="4.2" r="0.45" fill="#FFFFFF"/><circle cx="10.2" cy="4.2" r="0.45" fill="#FFFFFF"/><circle cx="11.8" cy="4.2" r="0.45" fill="#FFFFFF"/>`
+  },
+  ku: {
+    label: "Kurdî (Kurmancî)",
+    months: ["Rêbendan", "Reşemî", "Adar", "Avrêl", "Gulan", "Hezîran", "Tîrmeh", "Tebax", "Îlon", "Cotmeh", "Mijdar", "Berfanbar"],
+    days: ["Yekşem", "Duşem", "Sêşem", "Çarşem", "Pêncşem", "În", "Şemî"],
+    shortDays: ["Yş", "Dş", "Sş", "Çş", "Pş", "În", "Ş"],
+    fc: { code: "ku", week: { dow: 1, doy: 4 }, allDayText: "Hemû roj",
+          moreLinkText: (n) => "+ " + n + " zêdetir", noEventsText: "Tu tomar tune ne" },
+    draw: `<rect x="0" y="0" width="30" height="6.7" fill="#ED2024"/>` +
+          `<rect x="0" y="6.6" width="30" height="6.8" fill="#FFFFFF"/>` +
+          `<rect x="0" y="13.3" width="30" height="6.7" fill="#278E43"/>` +
+          soleilKurde(15, 10, 3.4, 2, 21)
+  }
 };
+
+/**
+ * Beaucoup de navigateurs (surtout Chrome sur Android) ne connaissent pas, ou mal, les noms
+ * de mois et de jours en géorgien, ouzbek ou kurde : ils s'afficheraient en anglais
+ * (« December », « Fri ») ou bizarrement (« 2026 M12 »).
+ * Pour ces langues, on écrit donc nous-mêmes les dates avec les noms ci-dessus.
+ */
+function formatsDeSecours(code) {
+  const info = LANGS[code];
+  if (!info || !info.months) return {};
+
+  const M = info.months, D = info.days, S = info.shortDays;
+  const jour = (x) => new Date(x.marker).getUTCDay();
+  const date = (x) => `${x.day} ${M[x.month]} ${x.year}`;
+  const periode = (arg) => {
+    const a = arg.start, b = arg.end || arg.start;
+    if (a.year !== b.year) return `${date(a)} – ${date(b)}`;
+    if (a.month !== b.month) return `${a.day} ${M[a.month]} – ${b.day} ${M[b.month]} ${b.year}`;
+    if (a.day !== b.day) return `${a.day}–${b.day} ${M[a.month]} ${a.year}`;
+    return date(a);
+  };
+  const heure = { hour: "2-digit", minute: "2-digit", hour12: false };
+  return {
+    slotLabelFormat: heure,
+    eventTimeFormat: heure,
+    views: {
+      dayGridMonth: {
+        titleFormat: (arg) => `${M[arg.date.month]} ${arg.date.year}`,
+        dayHeaderFormat: (arg) => S[jour(arg.date)]
+      },
+      timeGridWeek: {
+        titleFormat: periode,
+        dayHeaderFormat: (arg) => `${S[jour(arg.date)]} ${arg.date.day}`
+      },
+      timeGridDay: {
+        titleFormat: (arg) => `${D[jour(arg.date)]}, ${date(arg.date)}`,
+        dayHeaderFormat: (arg) => D[jour(arg.date)]
+      },
+      listWeek: {
+        titleFormat: periode,
+        listDayFormat: (arg) => `${arg.date.day} ${M[arg.date.month]}`,
+        listDaySideFormat: (arg) => D[jour(arg.date)]
+      }
+    }
+  };
+}
 
 /**
  * Petit drapeau dessiné en SVG (les drapeaux emoji ne s'affichent pas sous Windows :
@@ -162,12 +270,15 @@ const LANGS = {
  */
 function flagSvg(code) {
   const info = LANGS[code] || LANGS.fr;
-  const n = info.stripes.length;
   const w = 30, h = 20;
-  const rects = info.stripes.map((color, i) => info.vertical
-    ? `<rect x="${(w / n) * i}" y="0" width="${w / n + 0.5}" height="${h}" fill="${color}"/>`
-    : `<rect x="0" y="${(h / n) * i}" width="${w}" height="${h / n + 0.5}" fill="${color}"/>`).join("");
-  return `<svg class="flag" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${rects}</svg>`;
+  let inner = info.draw;
+  if (!inner) {
+    const n = info.stripes.length;
+    inner = info.stripes.map((color, i) => info.vertical
+      ? `<rect x="${(w / n) * i}" y="0" width="${w / n + 0.5}" height="${h}" fill="${color}"/>`
+      : `<rect x="0" y="${(h / n) * i}" width="${w}" height="${h / n + 0.5}" fill="${color}"/>`).join("");
+  }
+  return `<svg class="flag" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${inner}</svg>`;
 }
 
 const I18N = {
@@ -306,6 +417,108 @@ const I18N = {
     errorStart: "Նշեք սկզբի ամսաթիվը և ժամը։",
     errorEnd: "Ավարտը պետք է լինի սկզբից հետո։",
     deleteSlot: "🔒 Ջնջել գրանցումը (ադմինիստրատոր)"
+  },
+  ka: {
+    navPlanning: "განრიგი",
+    navInstructions: "ინსტრუქციები",
+    openMenu: "მენიუს გახსნა",
+    closeMenu: "მენიუს დახურვა",
+    changeTheme: "თემის შეცვლა",
+    changeLang: "ენის შეცვლა",
+    offlineBanner: "🚫 ინტერნეტთან კავშირი არ არის — ხაზგარეშე რეჟიმი",
+    loading: "კალენდარი იტვირთება...",
+    loadingOffline: "ხაზგარეშე რეჟიმი — ადგილობრივი მონაცემები...",
+    addEvent: "ჩანაწერის დამატება",
+    consent: "ამ განრიგით სარგებლობისას თქვენ თანხმდებით, მიუთითოთ თქვენი გვარი და სახელი. სხვა პერსონალური მონაცემები არ ინახება.",
+    consentAccept: "ვეთანხმები",
+    today: "დღეს", month: "თვე", week: "კვირა", day: "დღე", list: "სია",
+    noEvents: "ამ პერიოდში ჩანაწერები არ არის",
+    newEvent: "ახალი ჩანაწერი",
+    editEvent: "ჩანაწერის შეცვლა",
+    save: "💾 შენახვა",
+    cancel: "გაუქმება",
+    close: "დახურვა",
+    participantsLabel: "მონაწილეები (მაქსიმუმ 3)",
+    person: "მონაწილე",
+    nomPlaceholder: "გვარი",
+    prenomPlaceholder: "სახელი",
+    addPerson: "➕ მონაწილის დამატება",
+    remove: "მონაწილის წაშლა",
+    startLabel: "დასაწყისი",
+    endLabel: "დასასრული",
+    categoryLabel: "სტენდის ადგილი",
+    errorNames: "მიუთითეთ თითოეული მონაწილის გვარი და სახელი.",
+    errorStart: "მიუთითეთ დაწყების თარიღი და დრო.",
+    errorEnd: "დასრულება დაწყების შემდეგ უნდა იყოს.",
+    deleteSlot: "🔒 ჩანაწერის წაშლა (ადმინისტრატორი)"
+  },
+  uz: {
+    navPlanning: "Jadval",
+    navInstructions: "Yoʻriqnoma",
+    openMenu: "Menyuni ochish",
+    closeMenu: "Menyuni yopish",
+    changeTheme: "Mavzuni oʻzgartirish",
+    changeLang: "Tilni oʻzgartirish",
+    offlineBanner: "🚫 Internet aloqasi yoʻq — oflayn rejim",
+    loading: "Kalendar yuklanmoqda...",
+    loadingOffline: "Oflayn rejim — mahalliy maʼlumotlar...",
+    addEvent: "Yozuv qoʻshish",
+    consent: "Ushbu jadvaldan foydalanib, siz familiyangiz va ismingizni yozishga rozilik bildirasiz. Boshqa shaxsiy maʼlumotlar saqlanmaydi.",
+    consentAccept: "Roziman",
+    today: "Bugun", month: "Oy", week: "Hafta", day: "Kun", list: "Roʻyxat",
+    noEvents: "Bu davrda yozuvlar yoʻq",
+    newEvent: "Yangi yozuv",
+    editEvent: "Yozuvni oʻzgartirish",
+    save: "💾 Saqlash",
+    cancel: "Bekor qilish",
+    close: "Yopish",
+    participantsLabel: "Ishtirokchilar (koʻpi bilan 3 kishi)",
+    person: "Ishtirokchi",
+    nomPlaceholder: "FAMILIYA",
+    prenomPlaceholder: "Ism",
+    addPerson: "➕ Ishtirokchi qoʻshish",
+    remove: "Ishtirokchini olib tashlash",
+    startLabel: "Boshlanishi",
+    endLabel: "Tugashi",
+    categoryLabel: "Stend joyi",
+    errorNames: "Har bir ishtirokchining familiyasi va ismini kiriting.",
+    errorStart: "Boshlanish sanasi va vaqtini kiriting.",
+    errorEnd: "Tugash vaqti boshlanishdan keyin boʻlishi kerak.",
+    deleteSlot: "🔒 Yozuvni oʻchirish (administrator)"
+  },
+  ku: {
+    navPlanning: "Bername",
+    navInstructions: "Rêwerz",
+    openMenu: "Menûyê veke",
+    closeMenu: "Menûyê bigire",
+    changeTheme: "Temayê biguherîne",
+    changeLang: "Zimên biguherîne",
+    offlineBanner: "🚫 Girêdana înternetê tune ye — moda negirêdayî",
+    loading: "Salname tê barkirin...",
+    loadingOffline: "Moda negirêdayî — daneyên herêmî...",
+    addEvent: "Tomarekê zêde bike",
+    consent: "Bi bikaranîna vê bernameyê, hûn qebûl dikin ku paşnav û navê xwe binivîsin. Tu daneyên din ên kesane nayên tomarkirin.",
+    consentAccept: "Ez qebûl dikim",
+    today: "Îro", month: "Meh", week: "Hefte", day: "Roj", list: "Lîste",
+    noEvents: "Di vê demê de tu tomar tune ne",
+    newEvent: "Tomara nû",
+    editEvent: "Tomarê biguherîne",
+    save: "💾 Tomar bike",
+    cancel: "Betal bike",
+    close: "Bigire",
+    participantsLabel: "Beşdar (herî zêde 3)",
+    person: "Beşdar",
+    nomPlaceholder: "PAŞNAV",
+    prenomPlaceholder: "Nav",
+    addPerson: "➕ Beşdarekî zêde bike",
+    remove: "Vî beşdarî rake",
+    startLabel: "Destpêk",
+    endLabel: "Dawî",
+    categoryLabel: "Cihê standê",
+    errorNames: "Paşnav û navê her beşdarî binivîsin.",
+    errorStart: "Dîrok û demjimêra destpêkê binivîsin.",
+    errorEnd: "Dawî divê piştî destpêkê be.",
+    deleteSlot: "🔒 Tomarê jê bibe (rêveber)"
   }
 };
 
@@ -670,6 +883,7 @@ function renderCalendar(events) {
       : { left: "prev,next today", center: "title", right: "dayGridMonth,timeGridWeek,timeGridDay" },
     buttonText: { today: t("today"), month: t("month"), week: t("week"), day: t("day"), list: t("list") },
     noEventsText: t("noEvents"),
+    ...formatsDeSecours(currentLang),
     slotMinTime: "08:00:00",
     slotMaxTime: "18:00:00",
     allDaySlot: false,
@@ -762,11 +976,19 @@ const MAX_PARTICIPANTS = 3;
 /** "jean-pierre" → "Jean-Pierre" */
 function formatPrenom(value) {
   return value.trim().replace(/\s+/g, " ").toLowerCase()
-    .replace(/(^|[\s\-'’])(\p{L})/gu, (m, sep, letter) => sep + letter.toUpperCase());
+    .replace(/(^|[\s\-'’])(\p{L})/gu, (m, sep, letter) => sep + majuscules(letter));
+}
+
+/**
+ * Met en majuscules, sauf l'alphabet géorgien : il n'a pas de majuscules d'usage
+ * (toUpperCase() le transformerait en « mtavruli », mal affiché sur beaucoup d'appareils).
+ */
+function majuscules(value) {
+  return value.replace(/[^\u10A0-\u10FF\u1C90-\u1CBF\u2D00-\u2D2F]+/g, (part) => part.toUpperCase());
 }
 
 function formatNom(value) {
-  return value.trim().replace(/\s+/g, " ").toUpperCase();
+  return majuscules(value.trim().replace(/\s+/g, " "));
 }
 
 /** "DUPONT Jean, MARTIN Paul" → [{nom:"DUPONT", prenom:"Jean"}, …] */
@@ -827,7 +1049,7 @@ function addParticipantRow(p, index, t) {
   nom.addEventListener("input", () => {
     // Nom écrit automatiquement en MAJUSCULES, sans faire sauter le curseur
     const { selectionStart, selectionEnd } = nom;
-    nom.value = nom.value.toUpperCase();
+    nom.value = majuscules(nom.value);
     nom.setSelectionRange(selectionStart, selectionEnd);
     nom.classList.remove("input-error");
   });
