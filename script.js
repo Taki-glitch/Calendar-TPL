@@ -287,6 +287,7 @@ const I18N = {
   fr: {
     navPlanning: "Planning",
     navInstructions: "Instructions",
+    navGestion: "Gestion",
     openMenu: "Ouvrir le menu",
     closeMenu: "Fermer le menu",
     changeTheme: "Changer de thème",
@@ -321,6 +322,7 @@ const I18N = {
   ru: {
     navPlanning: "Расписание",
     navInstructions: "Инструкции",
+    navGestion: "Управление",
     openMenu: "Открыть меню",
     closeMenu: "Закрыть меню",
     changeTheme: "Сменить тему",
@@ -355,6 +357,7 @@ const I18N = {
   uk: {
     navPlanning: "Розклад",
     navInstructions: "Інструкції",
+    navGestion: "Керування",
     openMenu: "Відкрити меню",
     closeMenu: "Закрити меню",
     changeTheme: "Змінити тему",
@@ -389,6 +392,7 @@ const I18N = {
   hy: {
     navPlanning: "Ժամանակացույց",
     navInstructions: "Հրահանգներ",
+    navGestion: "Կառավարում",
     openMenu: "Բացել ընտրացանկը",
     closeMenu: "Փակել ընտրացանկը",
     changeTheme: "Փոխել թեման",
@@ -423,6 +427,7 @@ const I18N = {
   ka: {
     navPlanning: "განრიგი",
     navInstructions: "ინსტრუქციები",
+    navGestion: "მართვა",
     openMenu: "მენიუს გახსნა",
     closeMenu: "მენიუს დახურვა",
     changeTheme: "თემის შეცვლა",
@@ -457,6 +462,7 @@ const I18N = {
   uz: {
     navPlanning: "Jadval",
     navInstructions: "Yoʻriqnoma",
+    navGestion: "Boshqaruv",
     openMenu: "Menyuni ochish",
     closeMenu: "Menyuni yopish",
     changeTheme: "Mavzuni oʻzgartirish",
@@ -491,6 +497,7 @@ const I18N = {
   ku: {
     navPlanning: "Bername",
     navInstructions: "Rêwerz",
+    navGestion: "Rêveberî",
     openMenu: "Menûyê veke",
     closeMenu: "Menûyê bigire",
     changeTheme: "Temayê biguherîne",

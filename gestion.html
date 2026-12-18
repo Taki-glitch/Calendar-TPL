@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#007bff" />
+  <!-- Page interne : pas de référencement par les moteurs de recherche -->
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Gestion des présentoirs — TPL</title>
+
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" type="image/png" sizes="192x192" href="tpl-logo.png" />
+  <link rel="apple-touch-icon" href="tpl-logo.png" />
+  <link rel="manifest" href="manifest.json" />
+</head>
+
+<body>
+  <!-- SIDE MENU + OVERLAY -->
+  <div class="overlay" id="overlay" aria-hidden="true"></div>
+
+  <nav class="side-menu" id="side-menu" aria-hidden="true">
+    <div class="side-menu-header">
+      <img src="tpl-logo.png" alt="Logo TPL" class="side-logo" />
+      <button id="menu-close" class="menu-close" aria-label="Fermer le menu" data-i18n-aria="closeMenu">✕</button>
+    </div>
+
+    <ul class="side-links">
+      <li><a href="index.html" class="side-link">🗓️ <span data-i18n="navPlanning">Planning</span></a></li>
+      <li><a href="instructions.html" class="side-link">📖 <span data-i18n="navInstructions">Instructions</span></a></li>
+      <li><a href="gestion.html" class="side-link active">🧰 <span data-i18n="navGestion">Gestion</span></a></li>
+    </ul>
+
+    <div class="side-actions">
+      <button id="side-theme-toggle" class="side-action-btn" aria-label="Changer le thème" data-i18n-aria="changeTheme">🌙</button>
+      <button id="side-lang-toggle" class="side-action-btn" aria-label="Changer la langue" data-i18n-aria="changeLang" aria-haspopup="menu"></button>
+    </div>
+  </nav>
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-left">
+      <button id="menu-btn" class="menu-btn" aria-label="Ouvrir le menu" data-i18n-aria="openMenu">☰</button>
+      <img src="tpl-logo.png" alt="Logo TPL" class="logo" />
+      <h1>Planning TPL</h1>
+    </div>
+
+    <nav class="main-nav">
+      <a href="index.html" class="nav-link" data-i18n="navPlanning">Planning</a>
+      <a href="instructions.html" class="nav-link" data-i18n="navInstructions">Instructions</a>
+    </nav>
+
+    <div class="header-buttons">
+      <button id="theme-toggle" title="Changer de thème" data-i18n-title="changeTheme">🌙</button>
+      <button id="lang-toggle" title="Changer de langue" data-i18n-title="changeLang" aria-haspopup="menu"></button>
+    </div>
+  </header>
+
+  <main class="instructions-container">
+    <section class="instructions-card gestion-card">
+      <h2>🧰 Gestion des présentoirs</h2>
+      <p class="gestion-intro">Une fois par mois, vérifier chaque présentoir : est-il propre ? Y a-t-il assez de publications ?</p>
+
+      <!-- 🔒 Code d'accès -->
+      <div id="gestion-login" class="gestion-login hidden">
+        <label for="gestion-code">🔒 Code d'accès</label>
+        <div class="admin-inline">
+          <input type="password" id="gestion-code" autocomplete="off" placeholder="Entrez le code" />
+          <button id="gestion-code-submit" class="admin-primary" type="button">Valider</button>
+        </div>
+        <p id="gestion-code-message" class="admin-message" role="status"></p>
+      </div>
+
+      <!-- 📋 Liste -->
+      <div id="gestion-content" class="hidden">
+        <p id="gestion-resume" class="gestion-resume"></p>
+        <ul id="gestion-list" class="gestion-list"></ul>
+        <p id="gestion-message" class="admin-message" role="status"></p>
+
+        <h3>➕ Ajouter un présentoir</h3>
+        <div class="admin-inline">
+          <input type="text" id="gestion-new-name" maxlength="80" placeholder="Ex. : Famille Dupont" aria-label="Nom du présentoir" />
+          <button id="gestion-add" class="admin-primary" type="button">Ajouter</button>
+        </div>
+
+        <button id="gestion-logout" class="admin-secondary admin-wide gestion-logout" type="button">🔓 Se déconnecter</button>
+      </div>
+
+      <p id="gestion-loading" class="gestion-resume hidden">⏳ Chargement…</p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+  <script src="gestion.js"></script>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("service-worker.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
