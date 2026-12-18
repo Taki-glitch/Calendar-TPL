@@ -189,6 +189,7 @@ const LANGS = {
           petiteCroix(6.5, 4) + petiteCroix(23.5, 4) + petiteCroix(6.5, 16) + petiteCroix(23.5, 16)
   },
   uz: {
+    hidden: true, // masquée pour l'instant (traductions gardées pour plus tard)
     label: "Oʻzbekcha",
     months: ["yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr", "dekabr"],
     days: ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"],
@@ -205,6 +206,7 @@ const LANGS = {
           `<circle cx="8.6" cy="4.2" r="0.45" fill="#FFFFFF"/><circle cx="10.2" cy="4.2" r="0.45" fill="#FFFFFF"/><circle cx="11.8" cy="4.2" r="0.45" fill="#FFFFFF"/>`
   },
   ku: {
+    hidden: true, // masquée pour l'instant (traductions gardées pour plus tard)
     label: "Kurdî (Kurmancî)",
     months: ["Rêbendan", "Reşemî", "Adar", "Avrêl", "Gulan", "Hezîran", "Tîrmeh", "Tebax", "Îlon", "Cotmeh", "Mijdar", "Berfanbar"],
     days: ["Yekşem", "Duşem", "Sêşem", "Çarşem", "Pêncşem", "În", "Şemî"],
@@ -546,7 +548,7 @@ function ouvrirMenuLangue(button) {
   menu.id = "lang-menu";
   menu.className = "lang-menu";
   menu.setAttribute("role", "menu");
-  Object.entries(LANGS).forEach(([code, info]) => {
+  Object.entries(LANGS).filter(([, info]) => !info.hidden).forEach(([code, info]) => {
     const item = document.createElement("button");
     item.type = "button";
     item.setAttribute("role", "menuitemradio");
@@ -590,7 +592,10 @@ let CONSENT_TEXT = null;
 /* --- Calendrier / état --- */
 let isOffline = !navigator.onLine;
 let calendar = null;
-let currentLang = LANGS[localStorage.getItem("lang")] ? localStorage.getItem("lang") : "fr";
+const langueDisponible = (code) => !!(LANGS[code] && !LANGS[code].hidden);
+let currentLang = langueDisponible(localStorage.getItem("lang")) ? localStorage.getItem("lang") : "fr";
+// Langue masquée choisie auparavant : retour au français (aussi pour Instructions et hors ligne)
+if (localStorage.getItem("lang") && !langueDisponible(localStorage.getItem("lang"))) localStorage.setItem("lang", "fr");
 
 /**************************************************************
  * 🗺️ CONFIG UMAP
