@@ -17,6 +17,10 @@
  *     - setImage     : remplace l'image de la page Planning
  *     - deleteImage  : masque l'image de la page Planning
  *     - resetImage   : remet l'image d'origine du site
+ *     - listPresentoirs  : liste des présentoirs (page Gestion)
+ *     - addPresentoir    : ajoute un présentoir
+ *     - deletePresentoir : supprime un présentoir
+ *     - checkPresentoir  : enregistre la vérification mensuelle d'un présentoir
  * ✔ Email de notification sur ajout / modification par les compagnons
  *
  * 🔐 RÉGLAGES À FAIRE UNE FOIS (Paramètres du projet ⚙️ → Propriétés du script) :
@@ -38,6 +42,13 @@ const DEFAULT_POINTS = [
   ["France Terre d’Asile", "#9B59B6"],
   ["Pirmil", "#E67E22"]
 ];
+
+// Présentoirs (page Gestion) : liste + historique des vérifications mensuelles
+const PRES_SHEET_NAME = "Présentoirs";
+const PRES_HEADERS = ["Présentoir", "Dernière vérification", "Propre", "Assez de publications", "Remarque"];
+const DEFAULT_PRESENTOIRS = ["Salle du Royaume", "Famille Staroselets", "Famille Goncharov"];
+const CHECKS_SHEET_NAME = "Vérifications";
+const CHECKS_HEADERS = ["Date", "Présentoir", "Propre", "Assez de publications", "Remarque"];
 
 const MAX_FAILED_ATTEMPTS = 10; // par heure, avant blocage temporaire
 
@@ -144,6 +155,51 @@ function getPointsSheet() {
     sheet.getRange(2, 1, DEFAULT_POINTS.length, 2).setValues(DEFAULT_POINTS);
   }
   return sheet;
+}
+
+function getPresentoirsSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(PRES_SHEET_NAME);
+
+  if (!sheet) {
+    sheet = ss.insertSheet(PRES_SHEET_NAME);
+    sheet.getRange(1, 1, 1, PRES_HEADERS.length).setValues([PRES_HEADERS]);
+    sheet.getRange(2, 1, DEFAULT_PRESENTOIRS.length, 1).setValues(DEFAULT_PRESENTOIRS.map(n => [n]));
+  }
+  return sheet;
+}
+
+function getChecksSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sheet = ss.getSheetByName(CHECKS_SHEET_NAME);
+
+  if (!sheet) {
+    sheet = ss.insertSheet(CHECKS_SHEET_NAME);
+    sheet.getRange(1, 1, 1, CHECKS_HEADERS.length).setValues([CHECKS_HEADERS]);
+  }
+  return sheet;
+}
+
+function readPresentoirs() {
+  const sheet = getPresentoirsSheet();
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return [];
+
+  return sheet.getRange(2, 1, lastRow - 1, PRES_HEADERS.length).getValues()
+    .filter(row => String(row[0]).trim() !== "")
+    .map(row => ({
+      name: String(row[0]).trim(),
+      lastCheck: row[1] instanceof Date ? row[1].toISOString() : String(row[1] || ""),
+      propre: String(row[2] || ""),
+      publications: String(row[3] || ""),
+      remarque: String(row[4] || "")
+    }));
+}
+
+function findPresentoirRow(name) {
+  const wanted = String(name || "").trim().toLowerCase();
+  const index = readPresentoirs().findIndex(p => p.name.toLowerCase() === wanted);
+  return index === -1 ? -1 : index + 2;
 }
 
 function createJsonResponse(data) {
@@ -382,6 +438,37 @@ function handleAdmin(body) {
 
     case "resetImage":
       return { status: "success", image: setImageState("") };
+
+    case "listPresentoirs":
+      return { status: "success", presentoirs: readPresentoirs() };
+
+    case "addPresentoir": {
+      const name = String(body.name || "").trim().slice(0, 80);
+      if (!name) throw new Error("Le nom du présentoir est obligatoire.");
+      if (findPresentoirRow(name) !== -1) throw new Error("Ce présentoir est déjà dans la liste.");
+      getPresentoirsSheet().appendRow([name, "", "", "", ""]);
+      return { status: "success", presentoirs: readPresentoirs() };
+    }
+
+    case "deletePresentoir": {
+      const row = findPresentoirRow(body.name);
+      if (row === -1) throw new Error("Présentoir introuvable.");
+      getPresentoirsSheet().deleteRow(row);
+      return { status: "success", presentoirs: readPresentoirs() };
+    }
+
+    case "checkPresentoir": {
+      const row = findPresentoirRow(body.name);
+      if (row === -1) throw new Error("Présentoir introuvable.");
+      const now = new Date();
+      const propre = body.propre ? "Oui" : "Non";
+      const publications = body.publications ? "Oui" : "Non";
+      const remarque = String(body.remarque || "").trim().slice(0, 500);
+      const name = readPresentoirs()[row - 2].name;
+      getPresentoirsSheet().getRange(row, 2, 1, 4).setValues([[now, propre, publications, remarque]]);
+      getChecksSheet().appendRow([now, name, propre, publications, remarque]);
+      return { status: "success", presentoirs: readPresentoirs() };
+    }
 
     default:
       throw new Error("Action inconnue.");

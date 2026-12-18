@@ -2,7 +2,7 @@
  * 📦 SERVICE WORKER — Planning TPL
  ****************************************************/
 
-const CACHE_VERSION = "v4.6";
+const CACHE_VERSION = "v4.7";
 const CACHE_NAME = `tpl-calendar-cache-${CACHE_VERSION}`;
 
 const ASSETS = [
@@ -13,6 +13,8 @@ const ASSETS = [
   "./script.js",
   "./admin.js",
   "./instructions.html",
+  "./gestion.html",
+  "./gestion.js",
   "./manifest.json",
   "./tpl-logo.png",
 
